@@ -8,3 +8,5 @@ versions: [Semantic Versioning](https://semver.org/).
 ### Added
 - Repository setup: uv workspace with the `ap_core`, `ap_epicor` and `ap_orchestrator`
   packages, ruff, strict mypy, import-linter module boundaries, and smoke tests.
+- Git workflow: rulebook (`docs/GIT_WORKFLOW.md`, R-GIT-01..14), CI check list, PR template,
+  code owners, and the `git_start_task.py` / `git_finish_task.py` helper scripts.

@@ -38,3 +38,11 @@ Run that whole check list before every commit.
 Work on a `<type>/<issue>-<slug>` branch from `develop` (for example `feat/3-core-contracts`).
 Never commit or push to `main` or `develop`. Open a PR to `develop`, have the other developer
 review it, and **Squash and merge**.
+
+```bash
+python tools/git_start_task.py feat 16 receipt-lines   # fresh branch from an up-to-date develop
+python tools/git_finish_task.py --pr                   # rebase, check list, secret scan, push, PR
+```
+
+The full rulebook is [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) (rules R-GIT-01..14 in
+[docs/RULES.md](docs/RULES.md)).

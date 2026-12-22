@@ -30,6 +30,17 @@ data/
 *.sqlite3
 uploads/
 
+# Logs
+logs/
+*.log
+
+# Real supplier invoices and customer data: never in git (R-GIT-09)
+/invoices/
+/real_invoices/
+/real-invoices/
+/inbox/
+/private/
+
 # Real invoices must never be committed; only synthetic samples under samples/
 *.pdf
 !samples/**/*.pdf

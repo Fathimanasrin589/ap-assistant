@@ -5,3 +5,6 @@
 *.xlsx binary
 *.docx binary
 *.jpg binary
+*.jpeg binary
+*.tif binary
+*.tiff binary

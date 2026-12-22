@@ -26,6 +26,8 @@ B1-B12) are in the doc *Epicor AP invoice adapter: design*. The verified Epicor 
 | `packages/core` → `ap_core` | Model, money, enums, ports, errors. **Depends on nothing.** |
 | `packages/epicor_adapter` → `ap_epicor` | Epicor client, lookups, writers (group, header, lines, GL, tax, verify, attach) |
 | `packages/orchestrator` → `ap_orchestrator` | Import workflow, `run_safe_import`, registry, FastAPI app |
+| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook) |
+| `tools/` | `git_start_task.py`, `git_finish_task.py` (git routine helpers) |
 
 ## Non-negotiable rules
 - **Never guess a value.** Missing is `None`, never 0. Never adjust extracted numbers to make
@@ -61,11 +63,30 @@ python -m uv run lint-imports
 Run the full check list before every commit.
 
 ## Git
-- Two developers share this repo. Work on a `<type>/<issue>-<slug>` branch from `develop`.
-  Never commit on, push to or merge into `main` or `develop`.
-- Only the owner edits the files in their task table (see the work split). Changes to
-  `ap_core` after the first merge go in a small separate PR reviewed by both.
-- On a `uv.lock` conflict, take the other version and run `uv lock` again.
-- Commit only when your developer asks. Subjects are imperative and in sentence case. Update
-  `CHANGELOG.md` → Unreleased for behaviour changes. In every PR, state **Squash and merge**.
-- Never approve or merge a PR, and never use `--no-verify`.
+Rules R-GIT-01..14 are in `docs/RULES.md`; the full rulebook is `docs/GIT_WORKFLOW.md`.
+- **You are the check.** GitHub doesn't enforce the branch rules on the current plan. Go through
+  the checklist in `docs/GIT_WORKFLOW.md` §11 before every change, commit, push and PR. When a
+  rule blocks a step, stop and tell your developer which rule and why. They decide.
+- **Before changing anything:** `git branch --show-current` must not be `main` or `develop`
+  (work happens on a `<type>/<issue>-<slug>` branch from `develop`). The tree is clean, or holds
+  only the developer's work in progress, which you leave alone.
+- **Ownership:** two developers share this repo. Only the owner edits the files in their part of
+  the work split (`docs/GIT_WORKFLOW.md` §13). Shared files (`ap_core`, `wiring.py`) change
+  only in small PRs both review.
+- **Commit, push and open PRs only when your developer asks.** Never approve or merge a PR,
+  never enable auto-merge, never use `--no-verify`, never rewrite pushed history, never
+  `--force` (`--force-with-lease` only on the developer's own work branch).
+- **Before committing:** the full check list passes; read `git diff --cached --stat` and the
+  diff itself; it holds no secrets, `.env`, `var/`, logs, real invoices or other runtime data.
+  Subjects are imperative, sentence case, at most 72 characters, no type prefix; add the
+  `Co-Authored-By` trailer. Update `CHANGELOG.md` → Unreleased for behaviour changes.
+- Commit under the developer's folder-scoped identity (`includeIf`). Never change the global
+  git config or stored credentials.
+- On a `uv.lock` conflict: `git checkout --theirs uv.lock && python -m uv lock`. Never
+  hand-merge `uv.lock` or `schemas/`; regenerate them.
+- **In every PR, state the merge method: "Squash and merge"** (a merge commit only for release
+  and back-merge PRs). Say when a PR touches a sensitive area and needs 2 reviews.
+- The tool shell can't show GitHub sign-in prompts. Anything that needs interactive auth runs
+  in the user's own terminal.
+- The developer's routine is `tools/git_start_task.py` and `tools/git_finish_task.py`; they
+  run them, not you, unless they ask.
