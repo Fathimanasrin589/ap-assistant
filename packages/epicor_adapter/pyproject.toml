@@ -1,0 +1,18 @@
+[project]
+name = "ap-epicor"
+version = "0.1.0"
+description = "Epicor Kinetic AP adapter: OData v2 client, live lookups, AP invoice writes (non-PO, non-PO with tax, PO) and safe-recovery lookup."
+requires-python = ">=3.11"
+dependencies = [
+    "ap-core",
+    "httpx>=0.28",
+    "pydantic-settings>=2.16",
+    "keyring>=25",
+]
+
+[tool.uv.sources]
+ap-core = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"

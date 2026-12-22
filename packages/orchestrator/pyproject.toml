@@ -1,0 +1,20 @@
+[project]
+name = "ap-orchestrator"
+version = "0.1.0"
+description = "Workflow orchestrator: import state machine, safe import use case, ERP adapter registry and the backend API."
+requires-python = ">=3.11"
+dependencies = [
+    "ap-core",
+    "ap-epicor",
+    "fastapi>=0.162",
+    "uvicorn>=0.54",
+    "pydantic-settings>=2.16",
+]
+
+[tool.uv.sources]
+ap-core = { workspace = true }
+ap-epicor = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"

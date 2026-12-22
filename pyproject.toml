@@ -1,0 +1,97 @@
+[project]
+name = "ap-assistant"
+version = "0.1.0"
+description = "AP Invoice Assistant: extracted supplier invoices validated, approved and entered into the ERP as unposted invoices (Epicor first)."
+readme = "README.md"
+requires-python = ">=3.11"
+# The workspace root is virtual (not installed). Depending on every member makes
+# `uv sync` install the whole system into one environment for development.
+dependencies = [
+    "ap-core",
+    "ap-epicor",
+    "ap-orchestrator",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+    "mypy>=2.4",
+    "import-linter>=2.15",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+ap-core = { workspace = true }
+ap-epicor = { workspace = true }
+ap-orchestrator = { workspace = true }
+
+# --------------------------------------------------------------------------- tests
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
+markers = [
+    "epicor_live: talks to a real Epicor environment; opt-in only (needs an Epicor connection). Never runs in CI.",
+]
+xfail_strict = true
+
+# --------------------------------------------------------------------------- lint / format
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["packages/*/src", "packages/*/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "PT", "N", "S", "DTZ", "T20"]
+ignore = [
+    "S101", # assert is fine in tests and for internal invariants
+    "N818", # domain exception names read better without "Error"
+]
+
+[tool.ruff.lint.per-file-ignores]
+"packages/*/tests/**" = ["S", "DTZ"]
+"tools/**" = ["T201", "S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ap_core", "ap_epicor", "ap_orchestrator"]
+
+# --------------------------------------------------------------------------- types
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+packages = ["ap_core", "ap_epicor", "ap_orchestrator"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# --------------------------------------------------------------------------- module boundaries
+# These contracts ARE the architecture: core <- epicor_adapter <- orchestrator.
+[tool.importlinter]
+root_packages = ["ap_core", "ap_epicor", "ap_orchestrator"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "ARC-01: ap_core depends on no other ap module"
+type = "forbidden"
+source_modules = ["ap_core"]
+forbidden_modules = ["ap_epicor", "ap_orchestrator"]
+
+[[tool.importlinter.contracts]]
+name = "ARC-02: only the orchestrator wires modules together"
+type = "forbidden"
+source_modules = ["ap_core", "ap_epicor"]
+forbidden_modules = ["ap_orchestrator"]
+
+[[tool.importlinter.contracts]]
+name = "ARC-03: ap_core stays free of I/O libraries"
+type = "forbidden"
+source_modules = ["ap_core"]
+forbidden_modules = ["httpx", "requests", "sqlalchemy", "fastapi", "uvicorn", "keyring"]
