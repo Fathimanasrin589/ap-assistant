@@ -5,6 +5,9 @@ description = "Shared, ERP-neutral core: CanonicalAPInvoice model, money rules, 
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2.14"]
 
+[project.scripts]
+ap-schema = "ap_core.schema:main"
+
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"

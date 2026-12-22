@@ -1,0 +1,903 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ap-assistant:CanonicalAPInvoice:v1.0",
+  "$defs": {
+    "ApprovalAndImport": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approved By"
+        },
+        "approved_at_utc": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approved At Utc"
+        },
+        "import_status": {
+          "$ref": "#/$defs/ImportStatus",
+          "default": "NOT_STARTED"
+        },
+        "import_attempts": {
+          "default": 0,
+          "description": "One try plus one retry.",
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Import Attempts",
+          "type": "integer"
+        },
+        "erp_batch_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Erp Batch Ref"
+        },
+        "erp_invoice_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Erp Invoice Ref"
+        },
+        "attachment_uploaded": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attachment Uploaded"
+        },
+        "erp_correlation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Erp Correlation Id"
+        }
+      },
+      "title": "ApprovalAndImport",
+      "type": "object"
+    },
+    "BatchAction": {
+      "enum": [
+        "OPEN",
+        "CREATE"
+      ],
+      "title": "BatchAction",
+      "type": "string"
+    },
+    "BillingMode": {
+      "description": "How the invoice lines are billed.",
+      "enum": [
+        "PO_RECEIPT",
+        "NON_PO"
+      ],
+      "title": "BillingMode",
+      "type": "string"
+    },
+    "DocumentKind": {
+      "enum": [
+        "INVOICE",
+        "CREDIT_NOTE"
+      ],
+      "title": "DocumentKind",
+      "type": "string"
+    },
+    "ErpResolution": {
+      "additionalProperties": false,
+      "description": "Everything the ERP needs that the invoice itself doesn't say. Filled by the\norchestrator from live lookups and the user's choices, before approval.",
+      "properties": {
+        "billing_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BillingMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResolvedVendor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "currency_erp_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The ERP's own currency key (Epicor: '0' for USD in LB).",
+          "title": "Currency Erp Code"
+        },
+        "batch_action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BatchAction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "batch_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Batch Id"
+        },
+        "apply_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Apply Date"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/LineResolution"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "tax_mappings": {
+          "items": {
+            "$ref": "#/$defs/TaxMapping"
+          },
+          "title": "Tax Mappings",
+          "type": "array"
+        },
+        "doc_type_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Attachment type, e.g. 'APINV'.",
+          "title": "Doc Type Id"
+        }
+      },
+      "title": "ErpResolution",
+      "type": "object"
+    },
+    "ExtractorUsed": {
+      "enum": [
+        "NON_AI_TEMPLATE",
+        "AI",
+        "MANUAL_JSON"
+      ],
+      "title": "ExtractorUsed",
+      "type": "string"
+    },
+    "GlAllocation": {
+      "additionalProperties": false,
+      "description": "Where a non-PO line's cost goes. One per line unless GL splits are agreed.",
+      "properties": {
+        "gl_account": {
+          "description": "Full account, e.g. '601090|80001|2005|LB'.",
+          "title": "Gl Account",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Unsigned Decimal; never a float.",
+          "title": "Amount"
+        }
+      },
+      "required": [
+        "gl_account",
+        "amount"
+      ],
+      "title": "GlAllocation",
+      "type": "object"
+    },
+    "ImportStatus": {
+      "description": "Import progress as recorded on the invoice (``approval_and_import.import_status``).",
+      "enum": [
+        "NOT_STARTED",
+        "SUBMITTED",
+        "RETRIED",
+        "IMPORTED",
+        "INCOMPLETE",
+        "FAILED"
+      ],
+      "title": "ImportStatus",
+      "type": "string"
+    },
+    "InvoiceHeader": {
+      "additionalProperties": false,
+      "description": "Values as printed on the invoice. Never adjusted to make the invoice balance.",
+      "properties": {
+        "document_kind": {
+          "$ref": "#/$defs/DocumentKind",
+          "default": "INVOICE"
+        },
+        "invoice_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invoice Number"
+        },
+        "invoice_date": {
+          "anyOf": [
+            {
+              "description": "ISO-8601 calendar date YYYY-MM-DD. Validity is a validator rule.",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Invoice Date"
+        },
+        "due_date": {
+          "anyOf": [
+            {
+              "description": "ISO-8601 calendar date YYYY-MM-DD. Validity is a validator rule.",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Due Date"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-4217 code, e.g. AED, USD.",
+          "title": "Currency"
+        },
+        "supplier_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supplier Name"
+        },
+        "supplier_tax_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "TRN / VAT number as printed.",
+          "title": "Supplier Tax Id"
+        },
+        "po_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Po Number"
+        },
+        "subtotal_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtotal Amount"
+        },
+        "tax_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tax Amount"
+        },
+        "discount_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discount Amount"
+        },
+        "total_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Grand total incl. tax.",
+          "title": "Total Amount"
+        },
+        "header_confidence_score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Header Confidence Score"
+        }
+      },
+      "title": "InvoiceHeader",
+      "type": "object"
+    },
+    "InvoiceLine": {
+      "additionalProperties": false,
+      "properties": {
+        "line_number": {
+          "minimum": 1,
+          "title": "Line Number",
+          "type": "integer"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quantity"
+        },
+        "unit_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit Price"
+        },
+        "line_total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Before tax.",
+          "title": "Line Total"
+        },
+        "confidence_score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence Score"
+        },
+        "user_corrected": {
+          "default": false,
+          "title": "User Corrected",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "line_number"
+      ],
+      "title": "InvoiceLine",
+      "type": "object"
+    },
+    "JobContext": {
+      "additionalProperties": false,
+      "description": "Owned by the orchestrator. The extractor never produces this block.",
+      "properties": {
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        },
+        "file_fingerprint_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "File Fingerprint Sha256",
+          "type": "string"
+        },
+        "extractor_used": {
+          "$ref": "#/$defs/ExtractorUsed"
+        },
+        "ai_attempts_count": {
+          "default": 0,
+          "description": "At most one AI attempt.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Ai Attempts Count",
+          "type": "integer"
+        },
+        "target_erp": {
+          "$ref": "#/$defs/TargetErp",
+          "default": "EPICOR"
+        },
+        "company": {
+          "description": "The ERP company the invoice is entered in, e.g. 'LB'.",
+          "title": "Company",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "file_name",
+        "file_fingerprint_sha256",
+        "extractor_used",
+        "company"
+      ],
+      "title": "JobContext",
+      "type": "object"
+    },
+    "LineResolution": {
+      "additionalProperties": false,
+      "description": "The ERP coding of one invoice line: GL allocations (non-PO) or receipt matches (PO).",
+      "properties": {
+        "line_number": {
+          "minimum": 1,
+          "title": "Line Number",
+          "type": "integer"
+        },
+        "gl_allocations": {
+          "items": {
+            "$ref": "#/$defs/GlAllocation"
+          },
+          "title": "Gl Allocations",
+          "type": "array"
+        },
+        "matched_receipts": {
+          "items": {
+            "$ref": "#/$defs/ReceiptMatch"
+          },
+          "title": "Matched Receipts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "line_number"
+      ],
+      "title": "LineResolution",
+      "type": "object"
+    },
+    "ReceiptMatch": {
+      "additionalProperties": false,
+      "description": "A received PO line billed by this invoice line (PO receipt billing).",
+      "properties": {
+        "po_number": {
+          "title": "Po Number",
+          "type": "string"
+        },
+        "po_line": {
+          "minimum": 1,
+          "title": "Po Line",
+          "type": "integer"
+        },
+        "po_release": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Po Release"
+        },
+        "pack_slip": {
+          "title": "Pack Slip",
+          "type": "string"
+        },
+        "pack_line": {
+          "minimum": 1,
+          "title": "Pack Line",
+          "type": "integer"
+        },
+        "quantity": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Unsigned Decimal; never a float.",
+          "title": "Quantity"
+        }
+      },
+      "required": [
+        "po_number",
+        "po_line",
+        "pack_slip",
+        "pack_line",
+        "quantity"
+      ],
+      "title": "ReceiptMatch",
+      "type": "object"
+    },
+    "ResolvedVendor": {
+      "additionalProperties": false,
+      "properties": {
+        "vendor_internal_id": {
+          "description": "The ERP's internal key (Epicor VendorNum).",
+          "title": "Vendor Internal Id",
+          "type": "string"
+        },
+        "vendor_code": {
+          "description": "The supplier code people see (Epicor VendorID).",
+          "title": "Vendor Code",
+          "type": "string"
+        },
+        "vendor_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor Name"
+        },
+        "terms_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Terms Code"
+        }
+      },
+      "required": [
+        "vendor_internal_id",
+        "vendor_code"
+      ],
+      "title": "ResolvedVendor",
+      "type": "object"
+    },
+    "TargetErp": {
+      "enum": [
+        "EPICOR"
+      ],
+      "title": "TargetErp",
+      "type": "string"
+    },
+    "TaxLine": {
+      "additionalProperties": false,
+      "description": "A tax amount as printed (one per rate on the invoice).",
+      "properties": {
+        "rate_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. 5 for 5% VAT.",
+          "title": "Rate Percent"
+        },
+        "taxable_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Taxable Amount"
+        },
+        "tax_amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tax Amount"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "title": "TaxLine",
+      "type": "object"
+    },
+    "TaxMapping": {
+      "additionalProperties": false,
+      "description": "A tax code confirmed by the user. Written as a manual tax row in release 1.",
+      "properties": {
+        "tax_code": {
+          "title": "Tax Code",
+          "type": "string"
+        },
+        "treatment": {
+          "$ref": "#/$defs/TaxTreatment"
+        },
+        "taxable_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Unsigned Decimal; never a float.",
+          "title": "Taxable Amount"
+        },
+        "tax_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "As printed; 0.00 for zero-rated and exempt codes.",
+          "title": "Tax Amount"
+        }
+      },
+      "required": [
+        "tax_code",
+        "treatment",
+        "taxable_amount",
+        "tax_amount"
+      ],
+      "title": "TaxMapping",
+      "type": "object"
+    },
+    "TaxTreatment": {
+      "description": "What a tax code stands for. Several codes can share one rate, so the treatment comes\nwith the tax code the user confirms, never from the rate (design doc: tax scope).",
+      "enum": [
+        "STANDARD",
+        "ZERO_RATED",
+        "EXEMPT",
+        "REVERSE_CHARGE"
+      ],
+      "title": "TaxTreatment",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "job_context": {
+      "$ref": "#/$defs/JobContext"
+    },
+    "invoice_header": {
+      "$ref": "#/$defs/InvoiceHeader"
+    },
+    "invoice_lines": {
+      "items": {
+        "$ref": "#/$defs/InvoiceLine"
+      },
+      "title": "Invoice Lines",
+      "type": "array"
+    },
+    "tax_lines": {
+      "items": {
+        "$ref": "#/$defs/TaxLine"
+      },
+      "title": "Tax Lines",
+      "type": "array"
+    },
+    "erp_resolution": {
+      "$ref": "#/$defs/ErpResolution"
+    },
+    "approval_and_import": {
+      "$ref": "#/$defs/ApprovalAndImport"
+    }
+  },
+  "required": [
+    "job_context",
+    "invoice_header"
+  ],
+  "title": "CanonicalAPInvoice",
+  "type": "object"
+}

@@ -10,6 +10,10 @@ versions: [Semantic Versioning](https://semver.org/).
   packages, ruff, strict mypy, import-linter module boundaries, and smoke tests.
 - Git workflow: rulebook (`docs/GIT_WORKFLOW.md`, R-GIT-01..14), CI check list, PR template,
   code owners, and the `git_start_task.py` / `git_finish_task.py` helper scripts.
+- The invoice contract (`ap_core`): the canonical AP invoice, the three import types
+  (non-PO, non-PO with tax, PO) decided by whether a tax code is set, reverse-charge invoices
+  and credit notes refused with "enter it manually in Epicor", the ERP adapter port, money
+  rules, and the JSON Schema in `schemas/` for the AP Invoice Extractor team.
 
 ### Changed
 - Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,
