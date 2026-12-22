@@ -1,0 +1,27 @@
+# Code owners: their review is required on the paths below (docs/GIT_WORKFLOW.md §4, R-GIT-07).
+# Together with the normal approval this gives sensitive areas two reviews.
+#
+# TODO(project lead): replace the placeholders with real GitHub logins before turning on
+# "Require review from Code Owners":
+#   @CODE-OWNER  -> the project lead / reviewer of sensitive areas (e.g. @some-login)
+# Add more owners on the same line, separated by spaces. The last matching pattern wins.
+
+# Default: no code owner required for ordinary changes.
+
+# Contracts, money and generated schemas
+/packages/core/                                         @CODE-OWNER
+/schemas/                                               @CODE-OWNER
+
+# Import state machine, safe import, audit trail and the connection store
+/packages/orchestrator/src/ap_orchestrator/workflow.py  @CODE-OWNER
+/packages/orchestrator/src/ap_orchestrator/audit*       @CODE-OWNER
+/packages/orchestrator/src/ap_orchestrator/connection*  @CODE-OWNER
+
+# Epicor adapter (writes, credentials, connection)
+/packages/epicor_adapter/                               @CODE-OWNER
+
+# Rules, decisions and repository settings
+/docs/RULES.md                                          @CODE-OWNER
+/docs/GIT_WORKFLOW.md                                   @CODE-OWNER
+/docs/decisions/                                        @CODE-OWNER
+/.github/                                               @CODE-OWNER
