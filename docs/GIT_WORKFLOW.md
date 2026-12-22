@@ -16,7 +16,7 @@ people and to AI assistants working for them.
 - Secrets, real supplier invoices and local runtime data never enter git.
 
 Two helper scripts do the routine steps for you (§12):
-`python tools/git_start_task.py <type> <issue> <slug>` and
+`python tools/git_start_task.py <type> <task> <slug>` and
 `python tools/git_finish_task.py [--pr]`.
 
 ---
@@ -33,10 +33,11 @@ until then, everyone keeps to it themselves.
 | `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `test/…`, `chore/…` | One piece of work | Its author (plus pair programmers) | No |
 | `hotfix/…` | An urgent fix to a release | Its author; branched from `main` | No |
 
-**Naming:** `<type>/<issue-number>-<short-slug>`, in lowercase with hyphens. For example,
-`feat/16-receipt-lines`, `fix/23-tax-rounding`, `docs/4-git-rulebook`.
+**Naming:** `<type>/<task-number>-<short-slug>`, in lowercase with hyphens. The task number
+comes from the work split (§10). For example, `feat/16-receipt-lines`, `fix/23-tax-rounding`,
+`docs/27-git-rules-two-developers`.
 
-**One branch = one issue = one PR.**
+**One branch = one task = one PR.**
 
 **Lifetime:**
 - Keep work branches short: days, not weeks.
@@ -62,7 +63,8 @@ until then, everyone keeps to it themselves.
 - Wrap the body at 72 characters.
 
 **Trailers**, at the end:
-- `Refs: #16` or `Closes: #16` for the issue.
+- `Task: 16` for the task. Don't write a bare `#16` for a task: GitHub turns it into a link to
+  PR or issue 16, which is a different thing. Use `Refs: #N` only for a real GitHub issue.
 - `Co-Authored-By: <name> <email>` for pair programming. **AI assistants always add their
   trailer** (R-GIT-12).
 
@@ -134,11 +136,11 @@ Until then, the author and the reviewer check them before merging:
 |---|---|
 | CI green | The `checks` job in `.github/workflows/ci.yml` |
 | Up to date | Contains the latest `develop` |
-| Review | At least **1 approval from the other developer** (never the author). **2 approvals**, one from a code owner, for the sensitive areas below |
+| Review | **1 approval from the other developer** (never the author). For the sensitive areas below, the reviewer also goes through the sensitive-area checklist |
 | Conversations | All resolved |
 | Docs and ADRs | Updated in the same PR when behaviour, rules or contracts change |
 
-**Sensitive areas** need 2 approvals, one from a code owner (`.github/CODEOWNERS`):
+**Sensitive areas** (R-GIT-07):
 - `ap_core` contracts and money (the model, `money.py`, ports, errors) and `schemas/`;
 - the import state machine in `ap_orchestrator`;
 - the Epicor adapter (`ap_epicor`);
@@ -146,6 +148,21 @@ Until then, the author and the reviewer check them before merging:
 - the audit trail;
 - `docs/RULES.md` and ADRs;
 - CI and the repository settings files (`.github/`).
+
+**Two developers, one review.** The team is two developers, so a second reviewer doesn't exist
+yet. A PR in a sensitive area needs the same 1 approval from the other developer, who also goes
+through this checklist and writes "Sensitive-area checklist done" in the review:
+- Money stays `Decimal`, compared with `amounts_equal`; no value is guessed or adjusted.
+- A contract change (model, port, schema) is deliberate, has regenerated schemas, and is
+  announced (R-GIT-11).
+- State changes go through the workflow only; IMPORT_SUBMITTED is audited before any Epicor
+  call; no blind retry.
+- No Epicor posting or delete method is called; the group is always unlocked.
+- No secret, key or real invoice; credentials stay in the connection store.
+- Tests cover the failure paths, not only the happy path.
+
+When the project lead (Nishin, `@nishinmb`) joins the repository, he becomes the code owner in
+`.github/CODEOWNERS`, and sensitive PRs then need his review as well (2 approvals).
 
 **Merge method:**
 - Work-branch PRs into `develop` are **squash-merged**, so `develop` gets one commit per PR, with
@@ -195,9 +212,10 @@ Reviews are about the code, not the person. Use GitHub suggestions for small fix
 4. Create the GitHub Release from the tag, pasting the changelog section.
 
 **Hotfix**, for urgent fixes to what is released:
-1. Branch `hotfix/<issue>-<slug>` from `main`.
+1. Branch `hotfix/<task>-<slug>` from `main`.
 2. Fix it, add a test, and add a changelog line under a new PATCH version.
-3. PR into `main` (2 approvals), merge, and tag `vX.Y.Z+1` as above.
+3. PR into `main` (1 approval from the other developer, with the sensitive-area checklist),
+   merge, and tag `vX.Y.Z+1` as above.
 4. Immediately open a PR **`main` → `develop`** with a merge commit, so the fix isn't lost.
 
 Tags are never moved or deleted once pushed.
@@ -292,8 +310,8 @@ These are set in the repository's **Settings**, so somebody with admin rights ha
 **`develop`**:
 - Require a pull request before merging.
   - **`develop`:** 1 approval; dismiss stale approvals when new commits are pushed; require
-    approval of the most recent push; require **review from Code Owners**, which brings in the
-    second approval for the sensitive paths.
+    approval of the most recent push; once the project lead is the code owner, require
+    **review from Code Owners**, which brings in the second approval for the sensitive paths.
   - **`main`:** 1 approval plus Code Owners.
 - Require status checks to pass, with the check **`checks`**, and require branches to be up to
   date.
@@ -314,15 +332,19 @@ private repositories.
   **Read**.
 - Add the code owners to `.github/CODEOWNERS` for the sensitive areas.
 
-## 10. Issues and planning
+## 10. Tasks and planning
 
-- Every change starts from an **issue** (R-GIT-13): a bug, a feature, or a design task from the
-  work split (A1-A9, B1-B12).
-- Name the work branch after the issue.
-- Suggested labels:
+- Every change starts from a **task** (R-GIT-13). The tasks are numbered #1–#26 in the work
+  split of the design doc *Epicor AP invoice adapter: design*. Work outside the split takes the
+  next free number (#27, #28, …), agreed between the two developers.
+- Name the work branch after the task: `feat/2-core-contracts`.
+- The PR title has **no number** ("Add ap_core contracts"). The description starts with
+  "Task 2". GitHub numbers PRs on its own (#1, #2, …), so a PR number rarely equals the task
+  number.
+- GitHub issues are optional, for bugs found later. A bug then gets the next task number too.
+- Suggested PR labels:
   - kind: `bug`, `feature`, `docs`, `chore`;
   - area: `contract-change`, `epicor`, `orchestrator`, `core`, `security`;
-  - owner: `person-a`, `person-b`;
   - review: `needs-adr`.
 - A `contract-change` PR also needs a heads-up to the AP Invoice Extractor team (R-GIT-11).
 
@@ -346,8 +368,8 @@ AI assistants follow every rule on this page (R-GIT-12).
 - Start from an up-to-date `develop` (or let the developer run `tools/git_start_task.py`):
   - `git switch develop`;
   - `git pull --ff-only`;
-  - `git switch -c <type>/<issue>-<slug>`.
-  - A fix to a release starts from `main` as `hotfix/<issue>-<slug>`.
+  - `git switch -c <type>/<task>-<slug>`.
+  - A fix to a release starts from `main` as `hotfix/<task>-<slug>`.
 - Keep to one piece of work per branch. Something unrelated you notice goes into a new issue or
   branch, not this one.
 - Edit only files the developer you work for owns (§13). A change in the other developer's file
@@ -380,7 +402,8 @@ AI assistants follow every rule on this page (R-GIT-12).
 - State the merge method:
   - **Squash and merge** for a work branch;
   - **Create a merge commit** only for release and back-merge PRs.
-- If the PR touches a sensitive area (§4), say that it needs 2 reviews, one from a code owner.
+- If the PR touches a sensitive area (§4), say that the reviewer needs to go through the
+  sensitive-area checklist.
 
 **Never:**
 - push, commit, merge or force-push to `main` or `develop`;
@@ -435,22 +458,26 @@ it; GitHub deletes the branch.
 
 ## 13. Parallel work for two developers
 
-Two developers build the adapter at the same time. The split follows the design doc *Epicor AP
-invoice adapter: design* (tasks A1-A9 and B1-B12).
+Two developers build the adapter at the same time. The split follows the work split in the
+design doc *Epicor AP invoice adapter: design* (tasks #1–#26).
 
 **Who owns what:**
 
-| Owner | Area |
+| Owner | Area (tasks) |
 |---|---|
-| **Person A** | Repo tooling (`pyproject.toml`, `tools/`, `.github/`, docs setup); `ap_core`; `ap_orchestrator` (safe import, registry, API); Epicor lookups; PO receipt lines; attachment; fixtures under `tests/fixtures/epicor/lookups/` and `tests/fixtures/epicor/po*/` |
-| **Person B** | `ap_epicor` client, connection and errors; tableset; group; header; misc lines and GL; tax; verify; `import_ap_invoice` (`adapter.py`); fixtures under `tests/fixtures/epicor/non_po*/` |
+| **Person A** (Fathima Nasrin) | `ap_core` (#2); fakes (#7); Epicor lookups, currency, `find_duplicate_invoice` (#8, #13); safe import, `workflow.py`, `persist.py` (#15); PO receipt lines (#16); attachment (#20); the dev API, `app.py`, `tools/run_local.py`, `samples/` (#21); live PO tests (#24); `ARCHITECTURE.md`, `OPEN_QUESTIONS.md`, ADRs (#26); fixtures under `tests/fixtures/epicor/lookups/` and `tests/fixtures/epicor/po*/` |
+| **Person B** (Nandhana) | `ap_epicor` skeleton (#3); client, connection, config, errors (#6); tableset (#9); group (#10); header (#11); misc lines and GL (#12); tax (#17); verify (#18); `import_ap_invoice` in `adapter.py` (#19); registering `EpicorAdapter` in `wiring.py` (#22); live non-PO tests (#23); `docs/epicor/` (#25); fixtures under `tests/fixtures/epicor/non_po*/` |
+| **Both** | Repo tooling and rules: `pyproject.toml`, `uv.lock`, `tools/git_*.py`, `.github/`, `docs/RULES.md`, `docs/GIT_WORKFLOW.md`, `CLAUDE.md`, `README.md`, `CHANGELOG.md` |
 
 **Ownership rules:**
 - Only the owner edits their files.
 - A change in the other person's file is requested from them, or done as a tiny PR that they
   review.
-- **Shared files** (`ap_core` and `wiring.py`) change only through small PRs that both review.
-  After the first merge, an `ap_core` change is its own PR, never part of a feature PR.
+- **Shared files** (`ap_core`, `wiring.py` and the "Both" row) change only through small PRs that
+  both review. After the first merge, an `ap_core` change is its own PR, never part of a feature
+  PR.
+- Task #3 creates every `ap_epicor` file as a stub; each stub file then belongs to the owner
+  named above.
 
 **Don't wait on each other:**
 - Agree interfaces first. Merge them as stubs that raise `NotImplementedError`, with the

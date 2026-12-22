@@ -35,7 +35,8 @@ python -m uv run lint-imports                       # module boundaries
 Run that whole check list before every commit.
 
 ## Git
-Work on a `<type>/<issue>-<slug>` branch from `develop` (for example `feat/3-core-contracts`).
+Work on a `<type>/<task>-<slug>` branch from `develop` (for example `feat/2-core-contracts`,
+where 2 is the task number from the work split).
 Never commit or push to `main` or `develop`. Open a PR to `develop`, have the other developer
 review it, and **Squash and merge**.
 

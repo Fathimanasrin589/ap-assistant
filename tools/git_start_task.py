@@ -1,7 +1,7 @@
 """Start a new piece of work on a fresh branch from an up-to-date develop.
 
 Usage:
-    python tools/git_start_task.py <type> <issue> <slug>
+    python tools/git_start_task.py <type> <task> <slug>
 
 Example:
     python tools/git_start_task.py feat 16 receipt-lines   ->  feat/16-receipt-lines
@@ -10,7 +10,9 @@ Steps (docs/GIT_WORKFLOW.md §1 and §12, R-GIT-02, R-GIT-13):
     1. Refuse if the working tree has uncommitted changes.
     2. git switch develop, then git pull --ff-only.
     3. Validate the type and the slug (lowercase, hyphens).
-    4. git switch -c <type>/<issue>-<slug> and print the branch name.
+    4. git switch -c <type>/<task>-<slug> and print the branch name.
+
+<task> is the task number from the work split in the design doc (R-GIT-13).
 
 Stdlib only. Runs git through subprocess with argument lists, never a shell.
 """
@@ -25,7 +27,7 @@ import sys
 
 TYPES = ("feat", "fix", "docs", "refactor", "test", "chore")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-ISSUE_RE = re.compile(r"^[1-9][0-9]*$")
+TASK_RE = re.compile(r"^[1-9][0-9]*$")
 BASE = "develop"
 
 
@@ -49,18 +51,20 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return result
 
 
-def validate(kind: str, issue: str, slug: str) -> str:
+def validate(kind: str, task: str, slug: str) -> str:
     """Check the parts of the branch name and return the full name."""
     if kind not in TYPES:
         raise StopError(f"Type {kind!r} is not allowed. Use one of: {', '.join(TYPES)}.")
-    if not ISSUE_RE.match(issue):
-        raise StopError(f"Issue {issue!r} must be a GitHub issue number, such as 16 (R-GIT-13).")
+    if not TASK_RE.match(task):
+        raise StopError(
+            f"Task {task!r} must be a task number from the work split, such as 16 (R-GIT-13)."
+        )
     if not SLUG_RE.match(slug):
         raise StopError(
             f"Slug {slug!r} must be lowercase letters and digits separated by single hyphens, "
             "such as receipt-lines."
         )
-    return f"{kind}/{issue}-{slug}"
+    return f"{kind}/{task}-{slug}"
 
 
 def ensure_clean_tree() -> None:
@@ -84,18 +88,18 @@ def ensure_branch_is_new(branch: str) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Create <type>/<issue>-<slug> from an up-to-date develop.",
+        description="Create <type>/<task>-<slug> from an up-to-date develop.",
         epilog="Example: python tools/git_start_task.py feat 16 receipt-lines",
     )
     parser.add_argument("type", help=f"one of: {', '.join(TYPES)}")
-    parser.add_argument("issue", help="GitHub issue number, such as 16")
+    parser.add_argument("task", help="task number from the work split, such as 16")
     parser.add_argument("slug", help="short lowercase-hyphen description, such as receipt-lines")
     args = parser.parse_args(argv)
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(line_buffering=True)  # keep output in order
 
     try:
-        branch = validate(args.type, args.issue, args.slug)
+        branch = validate(args.type, args.task, args.slug)
         ensure_clean_tree()
 
         print(f"Switching to {BASE} and pulling the latest work ...", flush=True)

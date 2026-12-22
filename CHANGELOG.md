@@ -10,3 +10,8 @@ versions: [Semantic Versioning](https://semver.org/).
   packages, ruff, strict mypy, import-linter module boundaries, and smoke tests.
 - Git workflow: rulebook (`docs/GIT_WORKFLOW.md`, R-GIT-01..14), CI check list, PR template,
   code owners, and the `git_start_task.py` / `git_finish_task.py` helper scripts.
+
+### Changed
+- Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,
+  with a sensitive-area checklist instead of a second reviewer until the project lead joins;
+  branches use task numbers from the work split instead of GitHub issues.
