@@ -83,7 +83,6 @@ def test_stubs_name_their_task_and_the_module_owner(relative: str) -> None:
     [
         ("ap_epicor.tableset", "rows", ({}, "APInvHed"), "#9"),
         ("ap_epicor.tableset", "first", ({}, "APInvHed"), "#9"),
-        ("ap_epicor.errors", "epicor_error_message", (None,), "#6"),
     ],
 )
 def test_stub_raises_not_implemented_with_its_task(

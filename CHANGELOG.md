@@ -14,6 +14,10 @@ versions: [Semantic Versioning](https://semver.org/).
   (non-PO, non-PO with tax, PO) decided by whether a tax code is set, reverse-charge invoices
   and credit notes refused with "enter it manually in Epicor", the ERP adapter port, money
   rules, and the JSON Schema in `schemas/` for the AP Invoice Extractor team.
+- The Epicor client (`ap_epicor`): OData v2 reads and writes with explicit timeouts and no
+  automatic retries; failures classified as configuration, rejected or ambiguous (a write
+  with an unknown outcome); the connection stored with its secrets in Windows Credential
+  Manager (`ap-assistant/epicor`); `EPICOR_*` settings.
 
 ### Changed
 - Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,
