@@ -15,8 +15,10 @@ The **AP Invoice Assistant**:
 Three import types: **non-PO**, **non-PO with tax**, **PO with or without tax**.
 `ap_core.invoice_type()` is the one place that decides the type.
 
-The design, implementation plan and work split (Person A / Person B, task IDs A1-A9 and
-B1-B12) are in the doc *Epicor AP invoice adapter: design*. The verified Epicor calls are in
+The design, implementation plan and work split (Person A = Fathima Nasrin, Person B =
+Nandhana; tasks #1-#26) are in the doc *Epicor AP invoice adapter: design*
+(https://claude.ai/artifact/8evb6tVtkpRLipXcNrg62u). The project lead is Nishin (`@nishinmb`),
+not in the repository yet. The verified Epicor calls are in
 `Bank-Extractor/AP_ASSISTANT_DEVELOPMENT_GUIDE.md` §8. Plumbing is copied from
 `../recon-assistant` (money, errors, connection store, client, registry, safe import).
 
@@ -68,7 +70,7 @@ Rules R-GIT-01..14 are in `docs/RULES.md`; the full rulebook is `docs/GIT_WORKFL
   the checklist in `docs/GIT_WORKFLOW.md` §11 before every change, commit, push and PR. When a
   rule blocks a step, stop and tell your developer which rule and why. They decide.
 - **Before changing anything:** `git branch --show-current` must not be `main` or `develop`
-  (work happens on a `<type>/<issue>-<slug>` branch from `develop`). The tree is clean, or holds
+  (work happens on a `<type>/<task>-<slug>` branch from `develop`). The tree is clean, or holds
   only the developer's work in progress, which you leave alone.
 - **Ownership:** two developers share this repo. Only the owner edits the files in their part of
   the work split (`docs/GIT_WORKFLOW.md` §13). Shared files (`ap_core`, `wiring.py`) change
@@ -85,7 +87,8 @@ Rules R-GIT-01..14 are in `docs/RULES.md`; the full rulebook is `docs/GIT_WORKFL
 - On a `uv.lock` conflict: `git checkout --theirs uv.lock && python -m uv lock`. Never
   hand-merge `uv.lock` or `schemas/`; regenerate them.
 - **In every PR, state the merge method: "Squash and merge"** (a merge commit only for release
-  and back-merge PRs). Say when a PR touches a sensitive area and needs 2 reviews.
+  and back-merge PRs). Say when a PR touches a sensitive area, so the reviewer uses the sensitive-area checklist
+  (`docs/GIT_WORKFLOW.md` §4). PR titles carry no task number; the description says "Task N".
 - The tool shell can't show GitHub sign-in prompts. Anything that needs interactive auth runs
   in the user's own terminal.
 - The developer's routine is `tools/git_start_task.py` and `tools/git_finish_task.py`; they

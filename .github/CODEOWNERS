@@ -1,27 +1,26 @@
 # Code owners: their review is required on the paths below (docs/GIT_WORKFLOW.md §4, R-GIT-07).
-# Together with the normal approval this gives sensitive areas two reviews.
 #
-# TODO(project lead): replace the placeholders with real GitHub logins before turning on
-# "Require review from Code Owners":
-#   @CODE-OWNER  -> the project lead / reviewer of sensitive areas (e.g. @some-login)
-# Add more owners on the same line, separated by spaces. The last matching pattern wins.
-
-# Default: no code owner required for ordinary changes.
+# Not active yet. The team is two developers, and the project lead (Nishin, @nishinmb) is not in
+# the repository. Until he joins, sensitive PRs get 1 approval from the other developer plus the
+# sensitive-area checklist (GIT_WORKFLOW.md §4).
+#
+# When he joins: remove the leading "# " from the lines below, then (on a plan that enforces it)
+# turn on "Require review from Code Owners" (GIT_WORKFLOW.md §9.2). The last matching pattern wins.
 
 # Contracts, money and generated schemas
-/packages/core/                                         @CODE-OWNER
-/schemas/                                               @CODE-OWNER
+# /packages/core/                                         @nishinmb
+# /schemas/                                               @nishinmb
 
 # Import state machine, safe import, audit trail and the connection store
-/packages/orchestrator/src/ap_orchestrator/workflow.py  @CODE-OWNER
-/packages/orchestrator/src/ap_orchestrator/audit*       @CODE-OWNER
-/packages/orchestrator/src/ap_orchestrator/connection*  @CODE-OWNER
+# /packages/orchestrator/src/ap_orchestrator/workflow.py  @nishinmb
+# /packages/orchestrator/src/ap_orchestrator/audit*       @nishinmb
+# /packages/orchestrator/src/ap_orchestrator/connection*  @nishinmb
 
 # Epicor adapter (writes, credentials, connection)
-/packages/epicor_adapter/                               @CODE-OWNER
+# /packages/epicor_adapter/                               @nishinmb
 
 # Rules, decisions and repository settings
-/docs/RULES.md                                          @CODE-OWNER
-/docs/GIT_WORKFLOW.md                                   @CODE-OWNER
-/docs/decisions/                                        @CODE-OWNER
-/.github/                                               @CODE-OWNER
+# /docs/RULES.md                                          @nishinmb
+# /docs/GIT_WORKFLOW.md                                   @nishinmb
+# /docs/decisions/                                        @nishinmb
+# /.github/                                               @nishinmb

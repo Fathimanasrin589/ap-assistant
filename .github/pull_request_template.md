@@ -5,7 +5,9 @@ Example: "Add PO receipt line lookup". See docs/GIT_WORKFLOW.md §2.
 
 ## What and why
 
-<!-- What changes for finance users / operators, and why. Link the issue: Closes #… -->
+Task: <!-- the task number from the work split, e.g. "Task 2". Don't write "#2": GitHub links that to PR/issue 2. -->
+
+<!-- What changes for finance users / operators, and why. -->
 
 ## How it was tested
 
@@ -20,7 +22,7 @@ Example: "Add PO receipt line lookup". See docs/GIT_WORKFLOW.md §2.
 
 ## Checklist
 
-- [ ] One issue, one branch, one PR; branch is up to date with `develop`
+- [ ] One task, one branch, one PR; branch is up to date with `develop`
 - [ ] Full check list passes locally (ruff, ruff format, mypy, lint-imports, ap-schema --check, pytest)
 - [ ] Tests cover the change, including failure paths; no test calls Epicor
 - [ ] Only my own files changed (docs/GIT_WORKFLOW.md §13), or the owner reviews this PR
@@ -30,7 +32,7 @@ Example: "Add PO receipt line lookup". See docs/GIT_WORKFLOW.md §2.
 - [ ] Dependencies changed? `pyproject.toml` and `uv.lock` committed together
 - [ ] No secrets, Epicor credentials, `.env`, `var/`, logs or real supplier invoices in the diff
 - [ ] AI-assisted commits carry the `Co-Authored-By` trailer
-- [ ] Sensitive area (docs/GIT_WORKFLOW.md §4)? Needs 2 reviews, one from a code owner
+- [ ] Sensitive area (docs/GIT_WORKFLOW.md §4)? The reviewer goes through the sensitive-area checklist
 
 ## Risk and rollback
 

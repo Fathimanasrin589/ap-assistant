@@ -329,7 +329,8 @@ def remind(base: str, opened_pr: bool) -> None:
     else:
         print(f"- Open the PR into {base}: python tools/git_finish_task.py --pr")
     print("- Request review from the other developer (never yourself).")
-    print("- Sensitive area (GIT_WORKFLOW.md section 4)? Needs 2 reviews, one by a code owner.")
+    print("- Sensitive area (GIT_WORKFLOW.md section 4)? The reviewer uses the checklist there.")
+    print('- PR title without a task number; the description starts with "Task N".')
     if base == "main":
         print("- Hotfix: merge into main, tag it, then open a main -> develop back-merge PR.")
     else:
