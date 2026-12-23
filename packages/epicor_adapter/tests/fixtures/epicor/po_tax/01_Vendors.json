@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.VendorSvc/Vendors",
+    "query": {
+      "$filter": "VendorID eq 'SUP00001'",
+      "$select": "VendorNum,VendorID,Name,CurrencyCode,TaxRegionCode"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.VendorSvc/$metadata#Vendors(VendorNum,VendorID,Name,CurrencyCode,TaxRegionCode)",
+    "value": [
+      {
+        "VendorID": "SUP00001",
+        "Name": "Supplier Test01",
+        "VendorNum": 1,
+        "CurrencyCode": "AED",
+        "TaxRegionCode": ""
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

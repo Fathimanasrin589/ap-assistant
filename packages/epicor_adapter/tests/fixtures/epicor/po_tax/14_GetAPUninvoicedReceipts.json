@@ -1,0 +1,109 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/GetAPUninvoicedReceipts",
+    "query": null,
+    "body": {
+      "ds": {},
+      "InVendorNum": 1,
+      "InInvoiceNum": "AGTEST-FN-PT-01",
+      "InPONum": 9
+    }
+  },
+  "status": 200,
+  "response": {
+    "parameters": {
+      "ds": {
+        "APUninvoicedReceipts": [
+          {
+            "Company": "LB",
+            "VendorNum": 1,
+            "PONum": 9,
+            "PackSlip": "9",
+            "ReceiptDate": "2026-11-26T00:00:00",
+            "PackSlipTotal": 0.0,
+            "DocPackSlipTotal": 0.0,
+            "CurrencySwitch": true,
+            "BaseCurrSymbol": "AED",
+            "CurrSymbol": "AED",
+            "InvoiceNum": "AGTEST-FN-PT-01",
+            "CurrencyCode": "AED",
+            "Rpt1PackSlipTotal": 0.0,
+            "Rpt2PackSlipTotal": 0.0,
+            "Rpt3PackSlipTotal": 0.0,
+            "DropShip": false,
+            "DummyKey": "ad2340bc-8445-4e9c-a2d7-843a718485c8",
+            "BaseCurrencyID": "AED",
+            "CurrencyID": "AED",
+            "AllSelected": false,
+            "SysRowID": "ad2340bc-8445-4e9c-a2d7-843a718485c8",
+            "RowMod": "U"
+          }
+        ],
+        "APUninvoicedRcptLines": [
+          {
+            "Company": "LB",
+            "VendorNum": 1,
+            "PackSlip": "9",
+            "PackLine": 1,
+            "InvoiceNum": "AGTEST-FN-PT-01",
+            "PartNum": "SER001",
+            "OurQty": 20.0,
+            "OurUnitCost": 200.0,
+            "PONum": 9,
+            "POLine": 1,
+            "PORelNum": 1,
+            "PartDescription": "Service -001",
+            "VendorQty": 20.0,
+            "VendorUnitCost": 200.0,
+            "PUM": "EA",
+            "PassedQty": 0.0,
+            "FailedQty": 0.0,
+            "DocVendorUnitCost": 200.0,
+            "SysRowID": "92f6b20d-daec-490f-b2af-a5dd1a7960a2",
+            "InVendorUnitCost": 0.0,
+            "DocInVendorUnitCost": 0.0,
+            "SupplierUnInvcReceiptQty": 20.0,
+            "Inspection": "None",
+            "LineAmount": 4000.0,
+            "SelectLine": false,
+            "DocLineAmount": 4000.0,
+            "GridVenPartNum": "SER001",
+            "CurrencyCode": "AED",
+            "Rpt1LineAmount": 0.0,
+            "Rpt2LineAmount": 0.0,
+            "Rpt3LineAmount": 0.0,
+            "DropShip": false,
+            "DummyKey": "ad2340bc-8445-4e9c-a2d7-843a718485c8",
+            "TrackInventoryAttributes": false,
+            "RowMod": "",
+            "Product_c": "One&Only Nyungewe House",
+            "UD_SysRevID": "AAAAAAAlHb0="
+          }
+        ],
+        "APReceiptTotals": [
+          {
+            "CurrencyCode": "AED",
+            "AvailableTotal": 4000.0,
+            "Company": "LB",
+            "DocAvailableTotal": 4000.0,
+            "DocSelectedTotal": 0.0,
+            "InvoiceNum": "AGTEST-FN-PT-01",
+            "Rpt1AvailableTotal": 0.0,
+            "Rpt1SelectedTotal": 0.0,
+            "Rpt2AvailableTotal": 0.0,
+            "Rpt2SelectedTotal": 0.0,
+            "Rpt3AvailableTotal": 0.0,
+            "Rpt3SelectedTotal": 0.0,
+            "SelectedTotal": 0.0,
+            "VendorNum": 1,
+            "SysRowID": "00000000-0000-0000-0000-000000000000",
+            "RowMod": "U"
+          }
+        ],
+        "APSelectedRcptLines": []
+      }
+    }
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

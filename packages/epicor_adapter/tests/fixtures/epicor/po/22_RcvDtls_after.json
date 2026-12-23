@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.ReceiptSvc/RcvDtls",
+    "query": {
+      "$filter": "VendorNum eq 1 and PONum eq 13 and Invoiced eq false",
+      "$select": "VendorNum,PurPoint,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,VendorQty,PUM,SupplierUnInvcReceiptQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Received,Invoiced",
+      "$top": "100"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.ReceiptSvc/$metadata#RcvDtls(VendorNum,PurPoint,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,VendorQty,PUM,SupplierUnInvcReceiptQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Received,Invoiced)",
+    "value": []
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

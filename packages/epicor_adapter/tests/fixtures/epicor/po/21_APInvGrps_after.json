@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.APInvGrpSvc/APInvGrps",
+    "query": {
+      "$filter": "GroupID eq 'AGTEST05'",
+      "$select": "GroupID,ActiveUserID"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.APInvGrpSvc/$metadata#APInvGrps(GroupID,ActiveUserID)",
+    "value": [
+      {
+        "GroupID": "AGTEST05",
+        "ActiveUserID": ""
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}
