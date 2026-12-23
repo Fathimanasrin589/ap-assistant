@@ -41,6 +41,7 @@ from ap_core.enums import (
     TaxTreatment,
 )
 from ap_core.errors import PolicyViolation, UnsupportedInvoice
+from ap_core.money import amounts_equal
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 IsoDateText = Annotated[
@@ -233,3 +234,47 @@ def invoice_type(invoice: CanonicalAPInvoice) -> InvoiceType:
     if resolution.billing_mode is BillingMode.PO_RECEIPT:
         return InvoiceType.PO
     return InvoiceType.NON_PO_TAX if has_tax_code(invoice) else InvoiceType.NON_PO
+
+
+# --------------------------------------------------------------------------- unsupported content
+def unsupported_reasons(invoice: CanonicalAPInvoice) -> list[str]:
+    """Why release 1 can't import this invoice's amounts or coding; empty when it can.
+
+    Pure, so the validator and the review screen can show the reasons before approval:
+    - an invoice discount (no agreed way to enter it);
+    - a line split over several GL accounts (not agreed yet);
+    - a non-PO line whose printed quantity x unit price is not its line total: probably an
+      extraction error, so a person must look at it. A missing quantity or price is fine.
+
+    Credit notes and reverse charge are refused by ``invoice_type()``.
+    """
+    header, resolution = invoice.invoice_header, invoice.erp_resolution
+    currency = (header.currency or "").strip()
+    reasons = []
+    if header.discount_amount:
+        reasons.append("the invoice has a discount")
+    for coded in resolution.lines:
+        if len(coded.gl_allocations) > 1:
+            reasons.append(f"line {coded.line_number} is split over several GL accounts")
+    if currency and resolution.billing_mode is not BillingMode.PO_RECEIPT:
+        for line in invoice.invoice_lines:
+            if line.quantity is None or line.unit_price is None or line.line_total is None:
+                continue
+            if not amounts_equal(line.quantity * line.unit_price, line.line_total, currency):
+                reasons.append(
+                    f"line {line.line_number}: {line.quantity} x {line.unit_price} "
+                    f"is not the line total {line.line_total}"
+                )
+    return reasons
+
+
+def check_supported(invoice: CanonicalAPInvoice) -> None:
+    """Raise UnsupportedInvoice with every reason. Call it before anything is written."""
+    reasons = unsupported_reasons(invoice)
+    if reasons:
+        text = "; ".join(reasons)
+        raise UnsupportedInvoice(
+            f"not supported in release 1: {text}",
+            user_message=f"This invoice can't be imported: {text}. "
+            "Correct it if it was read wrongly, or enter it manually in Epicor.",
+        )
