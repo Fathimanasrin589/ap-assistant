@@ -107,9 +107,17 @@ class ErpAdapter(Protocol):
 
     # ---------------------------------------------------------------- import building blocks
     async def create_or_open_batch(self, company: str, batch_id: str, apply_date: date) -> ErpBatch:
-        """Create the group, or open it if it exists. Opening locks it to the API user, so
-        the caller always calls ``release_batch`` in ``finally``. A retry passes the same
-        ``batch_id``: a second group is never created."""
+        """Create the group, or use it if it exists. A retry passes the same ``batch_id``:
+        a second group is never created.
+
+        A group another user has locked (Epicor's ``ActiveUserID``) is refused with
+        ``ErpRejectedError``. An existing group is not locked explicitly: the ERP may lock it
+        to the API user while the invoice is written (Epicor does), so the caller always
+        calls ``release_batch`` in ``finally``.
+
+        Known gap: a group a person only has open on screen shows no ``ActiveUserID`` in
+        Epicor, so it can't be detected here; to be tested with a second Epicor user.
+        """
         ...
 
     async def import_ap_invoice(
@@ -138,7 +146,13 @@ class ErpAdapter(Protocol):
         ...
 
     async def release_batch(self, company: str, batch_id: str) -> None:
-        """Unlock the group (Epicor: UnlockGroup). Safe to call more than once."""
+        """Unlock the group (Epicor: UnlockGroup). Safe to call more than once, and on a
+        group that isn't locked (Epicor answers 200 with no error, proven in step 0).
+
+        Never unlocks a group another user holds: it leaves it locked and only logs a
+        warning. Raises an ``ErpError`` when the unlock itself fails; the caller records that
+        as a warning, never as a reason to change the import's result.
+        """
         ...
 
     async def unlock_stale_groups(self, company: str, group_ids: Sequence[str]) -> None:
