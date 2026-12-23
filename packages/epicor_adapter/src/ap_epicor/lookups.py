@@ -1,6 +1,7 @@
 """Live, read-only Epicor lookups: L2 validation, UI dropdowns, the duplicate check.
 
-Owner: Person A. Filled by tasks #8 (feat/8-lookups) and #13 (feat/13-duplicate-check).
+Owner: Person A. Filled by tasks #8 (feat/8-lookups) and #13 (feat/13-duplicate-check):
+no stubs are left in this module.
 
 ``EpicorAdapter`` (adapter.py, Person B) calls these functions one-to-one, so the lookups are
 written here and adapter.py never changes for them.
@@ -45,11 +46,11 @@ from ap_core.erp import (
     ErpReceiptLine,
     ErpTaxCode,
     ErpVendor,
+    ImportedInvoiceRef,
 )
 from ap_core.errors import ContractViolation
 
 if TYPE_CHECKING:
-    from ap_core.erp import ImportedInvoiceRef
     from ap_epicor.client import EpicorClient
 
 COA_CODE = "Main"
@@ -437,6 +438,16 @@ async def list_doc_types(client: EpicorClient, company: str) -> Sequence[ErpDocT
     ]
 
 
+INVOICE_SELECT = "GroupID,VendorNum,InvoiceNum,Posted,DocInvoiceVariance"
+LINE_SELECT = "InvoiceLine,DocVariance"
+
+
+def _zero(value: Any) -> bool:
+    """True only for a variance Epicor reports as exactly 0. Missing is never zero."""
+    amount = _decimal(value)
+    return amount is not None and amount == 0
+
+
 async def find_duplicate_invoice(
     client: EpicorClient,
     company: str,
@@ -445,7 +456,62 @@ async def find_duplicate_invoice(
 ) -> ImportedInvoiceRef | None:
     """The invoice with this supplier + number, posted or unposted, with its balanced flag.
 
-    Used for the duplicate pre-check (DUP-02) and for safe recovery. ``GET APInvoices`` and
-    ``POST ValidateInvoiceID``: step 0 decides which is authoritative.
+    Used three times: the duplicate check (DUP-02), the pre-check right before writing, and
+    safe recovery after an unknown outcome, where ``balanced`` tells IMPORTED from
+    IMPORT_INCOMPLETE.
+
+    1. ``GET Erp.BO.APInvoiceSvc/APInvoices`` filtered on VendorNum + InvoiceNum (proven in
+       step 0: one row when found, none when not). It gives the group, the posted flag and
+       the header variance ``DocInvoiceVariance``.
+    2. When found, ``GET APInvDtls`` for the same invoice: each line's ``DocVariance``.
+    3. ``balanced`` = the header and every line variance are exactly 0. A missing variance
+       counts as not balanced (never guessed), and so does an invoice without lines.
+
+    Only OData reads: never ``GetByID``, which can lock the invoice's group. Not
+    ``ValidateInvoiceID`` either: Nandhana's step 0 (task #5) showed it answers HTTP 400 for
+    an invoice that exists, which can't be told apart from a failed check. A failed lookup
+    raises (an ErpError); it never answers "not found" when it doesn't know.
+
+    The match is exact, as Epicor's own uniqueness check is: INV-0884 and INV0884 differ.
+    Catching look-alikes (DUP-03) is the validator's job.
     """
-    raise NotImplementedError("#13 (Person A): find_duplicate_invoice")
+    vendor_num = _number(vendor_internal_id, "vendor_internal_id")
+    number = invoice_number.strip()
+    if not number:
+        raise ContractViolation("invoice_number must not be empty")
+    key_filter = f"VendorNum eq {vendor_num} and InvoiceNum eq {odata_string(number)}"
+
+    headers = _rows(
+        await client.get(
+            "Erp.BO.APInvoiceSvc",
+            "APInvoices",
+            params={"$filter": key_filter, "$select": INVOICE_SELECT},
+            correlation_id=_cid(),
+        )
+    )
+    if not headers:
+        return None
+    if len(headers) > 1:
+        # (Company, VendorNum, InvoiceNum) is unique in Epicor: two rows mean the answer is
+        # not what we think it is, so stop rather than pick one.
+        raise ContractViolation(f"{len(headers)} invoices match vendor {vendor_num} / {number}")
+    header = headers[0]
+
+    lines = await _get_all(
+        client,
+        "Erp.BO.APInvoiceSvc",
+        "APInvDtls",
+        {"$filter": key_filter, "$select": LINE_SELECT},
+    )
+    balanced = (
+        _zero(header.get("DocInvoiceVariance"))
+        and bool(lines)
+        and all(_zero(line.get("DocVariance")) for line in lines)
+    )
+    return ImportedInvoiceRef(
+        batch_id=_text(header, "GroupID"),
+        vendor_internal_id=str(header.get("VendorNum", vendor_num)),
+        invoice_number=_text(header, "InvoiceNum") or number,
+        posted=bool(header.get("Posted")),
+        balanced=balanced,
+    )

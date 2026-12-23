@@ -24,6 +24,9 @@ versions: [Semantic Versioning](https://semver.org/).
   left out), GL departments and products, tax codes and document types.
 - The step 0 recordings of non-PO invoices (no tax, 5% VAT, zero-rated) and their findings in
   `docs/epicor/step0-non-po.md`; a duplicate invoice refused by Epicor now shows a clear message.
+- Duplicate check against Epicor: finds an invoice with the same supplier and invoice number,
+  posted or not, and tells whether it is complete (header and every line variance 0.00), so
+  a half-written invoice is recognised after an unclear import.
 
 ### Changed
 - Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,

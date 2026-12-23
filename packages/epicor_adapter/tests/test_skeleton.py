@@ -94,20 +94,6 @@ def test_stub_raises_not_implemented_with_its_task(
 
 
 @pytest.mark.parametrize(
-    ("function", "args", "task"),
-    [
-        ("find_duplicate_invoice", (None, "LB", "1", "INV-1"), "#13"),
-    ],
-)
-def test_lookup_stub_raises_not_implemented_with_its_task(
-    function: str, args: tuple[Any, ...], task: str
-) -> None:
-    stub = getattr(importlib.import_module("ap_epicor.lookups"), function)
-    with pytest.raises(NotImplementedError, match=f"^{task} "):
-        asyncio.run(stub(*args))
-
-
-@pytest.mark.parametrize(
     ("module", "function", "args", "task"),
     [
         ("ap_epicor.writer.batch", "create_or_open_batch", (None, "LB", "G1", date.today()), "#10"),
