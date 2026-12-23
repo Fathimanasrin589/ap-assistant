@@ -1,0 +1,60 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvGrpSvc/OnChangeofApplyDate",
+    "query": null,
+    "body": {
+      "GroupID": "AGTEST02",
+      "NewApplyDate": "2026-12-23T00:00:00",
+      "ds": {
+        "APInvGrp": [
+          {
+            "Company": "LB",
+            "GroupID": "AGTEST02",
+            "CreatedBy": "testuser",
+            "FiscalYear": 2026,
+            "FiscalPeriod": 12,
+            "ActiveUserID": "testuser",
+            "PostInProcess": false,
+            "ApplyDate": "2026-12-23T00:00:00+00:00",
+            "FiscalCalendarID": "Main",
+            "SysRevID": 0,
+            "SysRowID": "00000000-0000-0000-0000-000000000000",
+            "LockStatus": "",
+            "BaseCurrCode": "AED",
+            "BaseCurrSymbol": "AED",
+            "RowMod": "A"
+          }
+        ]
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "parameters": {
+      "DateMessage": "",
+      "ds": {
+        "APInvGrp": [
+          {
+            "Company": "LB",
+            "GroupID": "AGTEST02",
+            "CreatedBy": "testuser",
+            "FiscalYear": 2026,
+            "FiscalPeriod": 12,
+            "ActiveUserID": "testuser",
+            "PostInProcess": false,
+            "ApplyDate": "2026-12-23T00:00:00",
+            "FiscalCalendarID": "Main",
+            "SysRevID": 0,
+            "SysRowID": "00000000-0000-0000-0000-000000000000",
+            "LockStatus": "",
+            "BaseCurrCode": "AED",
+            "BaseCurrSymbol": "AED",
+            "RowMod": "A"
+          }
+        ]
+      }
+    }
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

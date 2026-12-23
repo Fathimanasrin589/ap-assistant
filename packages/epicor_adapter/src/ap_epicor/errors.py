@@ -18,9 +18,9 @@ the connection or Epicor's setup.
 
 A read never changes Epicor, so a read failure is never ambiguous.
 
-KNOWN_MESSAGES gets the AP texts recorded in step 0 (#5), each with the fix shown to the user:
-duplicate supplier + invoice number, group locked by another user, supplier inactive or on
-PayHold. Until then every 4xx shows Epicor's own message.
+KNOWN_MESSAGES holds the AP texts recorded in step 0 (#5), each with the fix shown to the user:
+duplicate supplier + invoice number. Still to record: group locked by another user, supplier
+inactive or on PayHold. Any other 4xx shows Epicor's own message.
 """
 
 from __future__ import annotations
@@ -51,8 +51,18 @@ class KnownMessage:
     user_message: str
 
 
-#: Filled from the error texts recorded in step 0 (#5). Empty until then.
-KNOWN_MESSAGES: tuple[KnownMessage, ...] = ()
+_DUPLICATE_INVOICE = (
+    "This invoice number already exists in Epicor for this supplier. Nothing new was saved. "
+    "Check the existing invoice in Epicor before entering it again."
+)
+
+#: The error texts recorded in step 0 (#5), see docs/epicor/step0-non-po.md.
+KNOWN_MESSAGES: tuple[KnownMessage, ...] = (
+    # APInvoiceSvc/ValidateInvoiceID
+    KnownMessage("This invoice already exists for the selected supplier", _DUPLICATE_INVOICE),
+    # APInvoiceSvc/UpdateMaster, saving the header
+    KnownMessage("The Invoice Number must be unique", _DUPLICATE_INVOICE),
+)
 
 
 def epicor_error_message(body_text: str | None) -> str | None:
