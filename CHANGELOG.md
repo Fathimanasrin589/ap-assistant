@@ -18,6 +18,10 @@ versions: [Semantic Versioning](https://semver.org/).
   automatic retries; failures classified as configuration, rejected or ambiguous (a write
   with an unknown outcome); the connection stored with its secrets in Windows Credential
   Manager (`ap-assistant/epicor`); `EPICOR_*` settings.
+- Epicor lookups for the review screens and checks: companies, currencies (ISO code to
+  Epicor's own code, e.g. USD = "0"), suppliers by TRN, code or name, open AP groups (locked
+  groups left out), open POs, uninvoiced PO receipts, expense GL accounts (revenue accounts
+  left out), GL departments and products, tax codes and document types.
 
 ### Changed
 - Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,

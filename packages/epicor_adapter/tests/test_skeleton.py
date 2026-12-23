@@ -96,7 +96,6 @@ def test_stub_raises_not_implemented_with_its_task(
 @pytest.mark.parametrize(
     ("function", "args", "task"),
     [
-        ("list_tax_codes", (None, "LB"), "#8"),
         ("find_duplicate_invoice", (None, "LB", "1", "INV-1"), "#13"),
     ],
 )
