@@ -27,6 +27,9 @@ versions: [Semantic Versioning](https://semver.org/).
 - Duplicate check against Epicor: finds an invoice with the same supplier and invoice number,
   posted or not, and tells whether it is complete (header and every line variance 0.00), so
   a half-written invoice is recognised after an unclear import.
+- The AP group writer: creates the group or uses the existing one, and unlocks it afterwards.
+  A group locked by another user, being posted, or with another apply date than the approved
+  one is refused with a clear message; another user's lock is never removed.
 
 ### Changed
 - Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,
