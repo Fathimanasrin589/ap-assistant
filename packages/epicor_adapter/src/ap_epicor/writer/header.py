@@ -136,6 +136,20 @@ def _epicor_date(value: date) -> str:
     return f"{value.isoformat()}T00:00:00"
 
 
+async def change_in_memory(
+    client: EpicorClient,
+    method: str,
+    ds: Tableset,
+    values: dict[str, Any],
+    *,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """Run an invoice method that only changes the tableset; it saves nothing in Epicor."""
+    return await client.post(
+        SERVICE, method, {**values, "ds": ds}, write=False, correlation_id=correlation_id
+    )
+
+
 async def update_master(
     client: EpicorClient, ds: Tableset, group_id: str, table: str, *, correlation_id: str
 ) -> Tableset:
@@ -194,10 +208,7 @@ async def write_header(
     want = _expected(invoice, correlation_id=correlation_id)
 
     async def change(method: str, ds: Tableset, **values: Any) -> dict[str, Any]:
-        """Run a method that only changes the tableset in memory: it saves nothing."""
-        return await client.post(
-            SERVICE, method, {**values, "ds": ds}, write=False, correlation_id=correlation_id
-        )
+        return await change_in_memory(client, method, ds, values, correlation_id=correlation_id)
 
     def rejected(reason: str, erp_message: str | None = None) -> ErpRejectedError:
         return ErpRejectedError(
