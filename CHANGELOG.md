@@ -30,6 +30,10 @@ versions: [Semantic Versioning](https://semver.org/).
 - The AP group writer: creates the group or uses the existing one, and unlocks it afterwards.
   A group locked by another user, being posted, or with another apply date than the approved
   one is refused with a clear message; another user's lock is never removed.
+- The invoice header writer: creates the unposted invoice header in the AP group with the
+  approved supplier, number, dates, currency and total. It stops before saving when a value is
+  missing or Epicor changed one, and reports a header saved with other values. Epicor sets the
+  due date from the supplier's terms. Foreign currency is not tested in Epicor yet.
 
 ### Changed
 - Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,
