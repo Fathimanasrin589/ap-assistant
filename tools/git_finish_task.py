@@ -12,8 +12,8 @@ Steps (docs/GIT_WORKFLOW.md §3, §4, §7 and §12):
        secret-looking strings and forbidden files (R-GIT-09); stop if any are found.
     5. git push -u origin <branch>. --force-with-lease is used only when the rebase rewrote
        commits that were already pushed, and the script says so.
-    6. With --pr: gh pr create --base develop --fill, plus a reminder to request review from
-       the other developer and to use "Squash and merge".
+    6. With --pr: gh pr create --base develop --fill, plus a reminder to wait for the green CI
+       tick and then "Squash and merge" (no review is needed).
 
 A hotfix/ branch is rebased on, and opens its PR against, main instead of develop.
 
@@ -328,13 +328,13 @@ def remind(base: str, opened_pr: bool) -> None:
         print("- Edit the PR description: fill in every section of the template.")
     else:
         print(f"- Open the PR into {base}: python tools/git_finish_task.py --pr")
-    print("- Request review from the other developer (never yourself).")
-    print("- Sensitive area (GIT_WORKFLOW.md section 4)? The reviewer uses the checklist there.")
+    print("- No review needed: wait for the green CI tick on the PR (never merge on red).")
+    print("- Sensitive area (GIT_WORKFLOW.md section 4)? Go through the checklist there yourself.")
     print('- PR title without a task number; the description starts with "Task N".')
     if base == "main":
         print("- Hotfix: merge into main, tag it, then open a main -> develop back-merge PR.")
     else:
-        print('- Merge with "Squash and merge" once CI is green and the review is approved.')
+        print('- Then merge it yourself with "Squash and merge".')
     print("- After the merge, start the next task with tools/git_start_task.py.")
 
 

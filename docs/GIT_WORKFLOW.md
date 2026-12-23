@@ -9,8 +9,8 @@ people and to AI assistants working for them.
   to either directly.
 - Every change starts on a short-lived branch from `develop` and comes back through a pull
   request.
-- A PR merges after green CI, a review by the other developer, and updated docs. It is
-  squash-merged.
+- A PR merges after green CI and updated docs; no review is needed (decided 2026-12-23). The
+  author squash-merges it.
 - Releases go from `develop` to `main` through a release PR and a tag. Hotfixes start from
   `main` and are merged back.
 - Secrets, real supplier invoices and local runtime data never enter git.
@@ -130,15 +130,16 @@ Split bigger work (§1).
 was tested, rule IDs touched, the docs, ADRs and schemas changed, the risk, and the merge method.
 
 **Merge requirements for `develop`** (R-GIT-06). Once §9.2 is on, GitHub enforces most of these.
-Until then, the author and the reviewer check them before merging:
+Until then, the author checks them before merging:
 
 | Requirement | Detail |
 |---|---|
-| CI green | The `checks` job in `.github/workflows/ci.yml` |
+| CI green | The `checks` job in `.github/workflows/ci.yml`. **Wait for the green tick**: never merge while it is red or still running. This is what tests a change before it lands, also for a laptop that can't run the checks locally |
 | Up to date | Contains the latest `develop` |
-| Review | **1 approval from the other developer** (never the author). For the sensitive areas below, the reviewer also goes through the sensitive-area checklist |
-| Conversations | All resolved |
+| Review | **None required** (decided 2026-12-23). For the sensitive areas below, the author goes through the sensitive-area checklist |
 | Docs and ADRs | Updated in the same PR when behaviour, rules or contracts change |
+
+Either developer may still ask the other to look at a PR; that is a choice, not a gate.
 
 **Sensitive areas** (R-GIT-07):
 - `ap_core` contracts and money (the model, `money.py`, ports, errors) and `schemas/`;
@@ -149,9 +150,9 @@ Until then, the author and the reviewer check them before merging:
 - `docs/RULES.md` and ADRs;
 - CI and the repository settings files (`.github/`).
 
-**Two developers, one review.** The team is two developers, so a second reviewer doesn't exist
-yet. A PR in a sensitive area needs the same 1 approval from the other developer, who also goes
-through this checklist and writes "Sensitive-area checklist done" in the review:
+**The author's sensitive-area checklist.** With no reviewer, the author of a PR in a sensitive
+area goes through this list before merging, and writes "Sensitive-area checklist done" in the PR
+description:
 - Money stays `Decimal`, compared with `amounts_equal`; no value is guessed or adjusted.
 - A contract change (model, port, schema) is deliberate, has regenerated schemas, and is
   announced (R-GIT-11).
@@ -161,17 +162,17 @@ through this checklist and writes "Sensitive-area checklist done" in the review:
 - No secret, key or real invoice; credentials stay in the connection store.
 - Tests cover the failure paths, not only the happy path.
 
-When the project lead (Nishin, `@nishinmb`) joins the repository, he becomes the code owner in
-`.github/CODEOWNERS`, and sensitive PRs then need his review as well (2 approvals).
+When the project lead (Nishin, `@nishinmb`) joins the repository, he may make his review as code
+owner in `.github/CODEOWNERS` required again for the sensitive areas.
 
 **Merge method:**
 - Work-branch PRs into `develop` are **squash-merged**, so `develop` gets one commit per PR, with
   the PR title as subject.
 - Release and back-merge PRs (§6) use a **merge commit**, so release history stays traceable.
-- The author merges their own PR once it is approved, unless they ask the reviewer to.
+- The author merges their own PR once CI is green.
 - Merged branches are deleted (GitHub auto-delete, §9).
 
-**Reviewers check:**
+**Before merging, the author checks:**
 - correctness;
 - the non-negotiable rules in `CLAUDE.md` and RULES.md: money as `Decimal`, never guess a value,
   unposted only, safe import (audit first, duplicate check, no blind retries), always unlock the
@@ -179,8 +180,6 @@ When the project lead (Nishin, `@nishinmb`) joins the repository, he becomes the
 - tests for the change, including the failure paths, and that no test calls Epicor;
 - no secrets or real data;
 - docs updated.
-
-Reviews are about the code, not the person. Use GitHub suggestions for small fixes.
 
 ## 5. Versions and the changelog
 
@@ -201,7 +200,7 @@ Reviews are about the code, not the person. Use GitHub suggestions for small fix
 1. On a branch from `develop`, move **Unreleased** in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`
    and bump the package versions. Merge it into `develop` as a normal PR.
 2. Open a PR **`develop` → `main`** titled "Release vX.Y.Z", and merge it with a **merge commit**
-   once CI is green and it has an approval.
+   once CI is green. Both developers agree on a release before it is merged.
 3. Tag the merge commit on `main` with an **annotated** tag, then push the tag:
    ```bash
    git tag -a vX.Y.Z -m "Release vX.Y.Z"
@@ -214,8 +213,8 @@ Reviews are about the code, not the person. Use GitHub suggestions for small fix
 **Hotfix**, for urgent fixes to what is released:
 1. Branch `hotfix/<task>-<slug>` from `main`.
 2. Fix it, add a test, and add a changelog line under a new PATCH version.
-3. PR into `main` (1 approval from the other developer, with the sensitive-area checklist),
-   merge, and tag `vX.Y.Z+1` as above.
+3. PR into `main`; once CI is green and the author has gone through the sensitive-area
+   checklist, merge, and tag `vX.Y.Z+1` as above.
 4. Immediately open a PR **`main` → `develop`** with a merge commit, so the fix isn't lost.
 
 Tags are never moved or deleted once pushed.
@@ -308,14 +307,11 @@ These are set in the repository's **Settings**, so somebody with admin rights ha
 
 **Rules → Rulesets** (or Branches → branch protection), one for **`main`** and one for
 **`develop`**:
-- Require a pull request before merging.
-  - **`develop`:** 1 approval; dismiss stale approvals when new commits are pushed; require
-    approval of the most recent push; once the project lead is the code owner, require
-    **review from Code Owners**, which brings in the second approval for the sensitive paths.
-  - **`main`:** 1 approval plus Code Owners.
+- Require a pull request before merging, with **0 required approvals** (no review, decided
+  2026-12-23). If the project lead later makes his review required, turn on **review from Code
+  Owners** for the sensitive paths.
 - Require status checks to pass, with the check **`checks`**, and require branches to be up to
-  date.
-- Require conversation resolution.
+  date. This is the gate that replaces the review.
 - Block force pushes and deletions.
 - **`develop`:** require linear history, which suits squash merging. Leave it off for `main`,
   because release PRs use merge commits.
@@ -373,7 +369,7 @@ AI assistants follow every rule on this page (R-GIT-12).
 - Keep to one piece of work per branch. Something unrelated you notice goes into a new issue or
   branch, not this one.
 - Edit only files the developer you work for owns (§13). A change in the other developer's file
-  is a request to them, or a tiny separate PR they review.
+  is a request to them, or a tiny separate PR you tell them about before merging.
 
 **While working**
 - Follow the non-negotiable rules in `CLAUDE.md` and the rules for the area you touch.
@@ -402,12 +398,14 @@ AI assistants follow every rule on this page (R-GIT-12).
 - State the merge method:
   - **Squash and merge** for a work branch;
   - **Create a merge commit** only for release and back-merge PRs.
-- If the PR touches a sensitive area (§4), say that the reviewer needs to go through the
-  sensitive-area checklist.
+- If the PR touches a sensitive area (§4), go through the sensitive-area checklist with the
+  developer and write "Sensitive-area checklist done" in the description.
+- Merge the PR only when the developer asks **and** CI is green, with **Squash and merge**.
 
 **Never:**
-- push, commit, merge or force-push to `main` or `develop`;
-- approve or merge a PR, or turn on auto-merge. Reviewers and the developer do that;
+- push, commit or force-push directly to `main` or `develop`;
+- approve a PR, merge one the developer didn't ask to merge, merge while CI is red or still
+  running, or turn on auto-merge;
 - rewrite pushed history, or move or delete tags;
 - skip hooks (`--no-verify`) or the check list to get a commit through;
 - store credentials anywhere in the repo, or use another developer's identity or account;
@@ -416,8 +414,8 @@ AI assistants follow every rule on this page (R-GIT-12).
 **Interactive sign-in:** the assistant's tool shell can't show GitHub sign-in prompts. Anything
 that needs interactive auth (`gh auth login`, a first push) runs in the developer's own terminal.
 
-**Responsibility:** the developer who opens the PR is responsible for AI-written code. It gets
-the same review as any other code.
+**Responsibility:** the developer who opens the PR is responsible for AI-written code, exactly as
+for their own.
 
 ## 12. Quick reference
 
@@ -434,7 +432,7 @@ python tools/git_finish_task.py --pr
 ```
 It refuses `main`/`develop`, rebases on `origin/develop`, runs the full check list, shows the
 status and diff stat, scans the diff for secrets, pushes, and with `--pr` opens the PR into
-`develop`. Request review from the other developer and merge with **Squash and merge**.
+`develop`. Wait for the green CI tick, then merge it yourself with **Squash and merge**.
 
 After the PR merges, start the next task with `git_start_task.py` again: it switches to
 `develop` and pulls the merged work first.
@@ -453,8 +451,8 @@ git fetch origin && git rebase origin/develop
 ```bash
 git push -u origin feat/16-receipt-lines
 ```
-Open a PR into `develop` and fill in the template. Once it's approved and green, squash-merge
-it; GitHub deletes the branch.
+Open a PR into `develop` and fill in the template. Once CI is green, squash-merge it yourself;
+GitHub deletes the branch.
 
 ## 13. Parallel work for two developers
 
@@ -471,11 +469,11 @@ design doc *Epicor AP invoice adapter: design* (tasks #1–#26).
 
 **Ownership rules:**
 - Only the owner edits their files.
-- A change in the other person's file is requested from them, or done as a tiny PR that they
-  review.
-- **Shared files** (`ap_core`, `wiring.py` and the "Both" row) change only through small PRs that
-  both review. After the first merge, an `ap_core` change is its own PR, never part of a feature
-  PR.
+- A change in the other person's file is requested from them, or done as a tiny PR that you
+  tell them about before merging.
+- **Shared files** (`ap_core`, `wiring.py` and the "Both" row) change only through small PRs
+  that both developers know about and agree on. After the first merge, an `ap_core` change is
+  its own PR, never part of a feature PR.
 - Task #3 creates every `ap_epicor` file as a stub; each stub file then belongs to the owner
   named above.
 
