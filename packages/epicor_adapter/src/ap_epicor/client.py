@@ -55,6 +55,11 @@ class EpicorClient:
     def company(self) -> str:
         return self._connection.company
 
+    @property
+    def username(self) -> str:
+        """The API user: Epicor puts it in ``ActiveUserID`` on the groups we lock."""
+        return self._connection.username
+
     async def get(
         self,
         service: str,
