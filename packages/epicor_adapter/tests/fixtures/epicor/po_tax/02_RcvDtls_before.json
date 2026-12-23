@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.ReceiptSvc/RcvDtls",
+    "query": {
+      "$filter": "VendorNum eq 1 and PONum eq 9 and Invoiced eq false",
+      "$select": "VendorNum,PurPoint,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,VendorQty,PUM,SupplierUnInvcReceiptQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Received,Invoiced",
+      "$top": "100"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.ReceiptSvc/$metadata#RcvDtls(VendorNum,PurPoint,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,VendorQty,PUM,SupplierUnInvcReceiptQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Received,Invoiced)",
+    "value": [
+      {
+        "VendorNum": 1,
+        "PurPoint": "",
+        "PackSlip": "9",
+        "PackLine": 1,
+        "Invoiced": false,
+        "PartNum": "SER001",
+        "PONum": 9,
+        "POLine": 1,
+        "PORelNum": 1,
+        "PartDescription": "Service -001",
+        "VendorQty": 20.0,
+        "PUM": "EA",
+        "ReceiptDate": "2026-11-26T00:00:00Z",
+        "Received": true,
+        "DocVendorUnitCost": 200.0,
+        "SupplierUnInvcReceiptQty": 20.0,
+        "CurrencyCode": "AED"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

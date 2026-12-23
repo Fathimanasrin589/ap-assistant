@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/GetAPUninvoicedReceipts",
+    "query": null,
+    "body": {
+      "ds": {},
+      "InVendorNum": 1,
+      "InInvoiceNum": "AGTEST-FN-PO-01",
+      "InPONum": 13
+    }
+  },
+  "status": 400,
+  "response": {
+    "HttpStatus": 400,
+    "ReasonPhrase": "REST API Exception",
+    "ErrorMessage": "Invalid AP Invoice.",
+    "ErrorType": "Ice.BLException",
+    "ErrorDetails": [
+      {
+        "Message": "Invalid AP Invoice.",
+        "Type": "Error",
+        "Table": "APInvHed",
+        "Program": "Erp.Services.BO.APInvoice.dll",
+        "Method": "GetAPUninvoicedReceipts",
+        "LineNumber": 26504,
+        "ColumnNumber": 17
+      }
+    ],
+    "CorrelationId": "f8b73f65-1ab7-450d-8965-628707573c5e"
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

@@ -1,0 +1,59 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/GetAPUninvoicedReceiptLines",
+    "query": null,
+    "body": {
+      "ds": {
+        "APUninvoicedReceipts": [],
+        "APUninvoicedRcptLines": [],
+        "APReceiptTotals": [
+          {
+            "CurrencyCode": "AED",
+            "AvailableTotal": 0.0,
+            "Company": "LB",
+            "DocAvailableTotal": 0.0,
+            "DocSelectedTotal": 0.0,
+            "InvoiceNum": "AGTEST-PT-001",
+            "Rpt1AvailableTotal": 0.0,
+            "Rpt1SelectedTotal": 0.0,
+            "Rpt2AvailableTotal": 0.0,
+            "Rpt2SelectedTotal": 0.0,
+            "Rpt3AvailableTotal": 0.0,
+            "Rpt3SelectedTotal": 0.0,
+            "SelectedTotal": 0.0,
+            "VendorNum": 1,
+            "SysRowID": "00000000-0000-0000-0000-000000000000",
+            "RowMod": "U"
+          }
+        ],
+        "APSelectedRcptLines": []
+      },
+      "VendorNum": 1,
+      "PurPoint": "",
+      "PackSlip": "11-2",
+      "isFirstReceipt": true,
+      "InvoiceNum": "AGTEST-PT-001",
+      "InPONum": 11
+    }
+  },
+  "status": 400,
+  "response": {
+    "HttpStatus": 400,
+    "ReasonPhrase": "REST API Exception",
+    "ErrorMessage": "Invalid Uninvoiced Receipt.",
+    "ErrorType": "Ice.BLException",
+    "ErrorDetails": [
+      {
+        "Message": "Invalid Uninvoiced Receipt.",
+        "Type": "Error",
+        "Program": "Erp.Services.BO.APInvoice.dll",
+        "Method": "GetAPUninvoicedReceiptLines",
+        "LineNumber": 36201,
+        "ColumnNumber": 17
+      }
+    ],
+    "CorrelationId": "bc493cae-dcbd-4746-a03d-9966858ced64"
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

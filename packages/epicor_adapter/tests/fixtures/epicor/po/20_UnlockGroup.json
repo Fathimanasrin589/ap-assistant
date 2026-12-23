@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvGrpSvc/UnlockGroup",
+    "query": null,
+    "body": {
+      "InGroupID": "AGTEST05"
+    }
+  },
+  "status": 200,
+  "response": {},
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

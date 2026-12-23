@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.APInvoiceSvc/APInvoices",
+    "query": {
+      "$filter": "VendorNum eq 1 and InvoiceNum eq 'AGTEST-FN-PO-01'",
+      "$select": "GroupID,InvoiceNum,Posted"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.APInvoiceSvc/$metadata#APInvoices(GroupID,InvoiceNum,Posted)",
+    "value": []
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

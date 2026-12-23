@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/GetAPUninvoicedReceipts",
+    "query": null,
+    "body": {
+      "ds": {},
+      "InVendorNum": 1,
+      "InInvoiceNum": "AGTEST-PT-001",
+      "InPONum": 11
+    }
+  },
+  "status": 200,
+  "response": {
+    "parameters": {
+      "ds": {
+        "APUninvoicedReceipts": [],
+        "APUninvoicedRcptLines": [],
+        "APReceiptTotals": [
+          {
+            "CurrencyCode": "AED",
+            "AvailableTotal": 0.0,
+            "Company": "LB",
+            "DocAvailableTotal": 0.0,
+            "DocSelectedTotal": 0.0,
+            "InvoiceNum": "AGTEST-PT-001",
+            "Rpt1AvailableTotal": 0.0,
+            "Rpt1SelectedTotal": 0.0,
+            "Rpt2AvailableTotal": 0.0,
+            "Rpt2SelectedTotal": 0.0,
+            "Rpt3AvailableTotal": 0.0,
+            "Rpt3SelectedTotal": 0.0,
+            "SelectedTotal": 0.0,
+            "VendorNum": 1,
+            "SysRowID": "00000000-0000-0000-0000-000000000000",
+            "RowMod": "U"
+          }
+        ],
+        "APSelectedRcptLines": []
+      }
+    }
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

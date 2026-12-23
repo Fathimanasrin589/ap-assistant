@@ -1,0 +1,70 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvGrpSvc/Update",
+    "query": null,
+    "body": {
+      "ds": {
+        "APInvGrp": [
+          {
+            "Company": "LB",
+            "GroupID": "AGTEST06",
+            "CreatedBy": "testuser",
+            "FiscalYear": 2026,
+            "FiscalPeriod": 12,
+            "ActiveUserID": "testuser",
+            "PostInProcess": false,
+            "ApplyDate": "2026-12-23T00:00:00",
+            "FiscalCalendarID": "Main",
+            "SysRevID": 0,
+            "SysRowID": "00000000-0000-0000-0000-000000000000",
+            "IsBOE": false,
+            "BaseTotal": 0.0,
+            "GenLegalNumsEnabled": false,
+            "IsDocumentLocked": false,
+            "LockStatus": "",
+            "RvJrnUID": 0,
+            "BaseCurrCode": "AED",
+            "BaseCurrSymbol": "AED",
+            "BitFlag": 0,
+            "RowMod": "A"
+          }
+        ]
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "parameters": {
+      "ds": {
+        "APInvGrp": [
+          {
+            "Company": "LB",
+            "GroupID": "AGTEST06",
+            "CreatedBy": "testuser",
+            "FiscalYear": 2026,
+            "FiscalPeriod": 12,
+            "ActiveUserID": "testuser",
+            "PostInProcess": false,
+            "ApplyDate": "2026-12-23T00:00:00",
+            "FiscalCalendarID": "Main",
+            "SysRevID": 3331172,
+            "SysRowID": "9f005ad3-f15e-4367-af2f-c5dc7dfdbc4c",
+            "IsBOE": false,
+            "BaseTotal": 0.0,
+            "GenLegalNumsEnabled": false,
+            "IsDocumentLocked": false,
+            "LockStatus": "Not Posted",
+            "RvJrnUID": 0,
+            "BaseCurrCode": "AED",
+            "BaseCurrSymbol": "AED",
+            "BitFlag": 0,
+            "RowMod": "",
+            "UD_SysRevID": null
+          }
+        ]
+      }
+    }
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}
