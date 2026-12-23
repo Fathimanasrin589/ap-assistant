@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.CurrencySvc/Currencies",
+    "query": {
+      "$filter": "Inactive eq false",
+      "$select": "CurrencyCode,CurrencyID,CurrDesc,BaseCurr"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.CurrencySvc/$metadata#Currencies(CurrencyCode,CurrencyID,CurrDesc,BaseCurr)",
+    "value": [
+      {
+        "CurrencyCode": "0",
+        "CurrDesc": "United States Dollar",
+        "CurrencyID": "USD",
+        "BaseCurr": false
+      },
+      {
+        "CurrencyCode": "1",
+        "CurrDesc": "Euro",
+        "CurrencyID": "EUR",
+        "BaseCurr": false
+      },
+      {
+        "CurrencyCode": "10",
+        "CurrDesc": "Japanese Yen",
+        "CurrencyID": "JPY",
+        "BaseCurr": false
+      },
+      {
+        "CurrencyCode": "AED",
+        "CurrDesc": "AED",
+        "CurrencyID": "AED",
+        "BaseCurr": true
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

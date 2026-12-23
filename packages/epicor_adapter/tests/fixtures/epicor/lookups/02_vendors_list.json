@@ -1,0 +1,55 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.VendorSvc/Vendors",
+    "query": {
+      "$filter": "Inactive eq false",
+      "$select": "VendorNum,VendorID,Name,LegalName,TaxPayerID,TermsCode,CurrencyCode,TaxRegionCode,PayHold,Inactive",
+      "$top": "10"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.VendorSvc/$metadata#Vendors(VendorNum,VendorID,Name,LegalName,TaxPayerID,TermsCode,CurrencyCode,TaxRegionCode,PayHold,Inactive)",
+    "value": [
+      {
+        "Inactive": false,
+        "VendorID": "SUP00001",
+        "Name": "Supplier Test01",
+        "VendorNum": 1,
+        "TaxPayerID": "",
+        "TermsCode": "Term",
+        "PayHold": false,
+        "CurrencyCode": "AED",
+        "TaxRegionCode": "",
+        "LegalName": ""
+      },
+      {
+        "Inactive": false,
+        "VendorID": "900022",
+        "Name": "Synthetic Person Supplier 1",
+        "VendorNum": 384,
+        "TaxPayerID": "",
+        "TermsCode": "30D",
+        "PayHold": false,
+        "CurrencyCode": "AED",
+        "TaxRegionCode": "",
+        "LegalName": ""
+      },
+      {
+        "Inactive": false,
+        "VendorID": "900031",
+        "Name": "Synthetic Person Supplier 2",
+        "VendorNum": 385,
+        "TaxPayerID": "",
+        "TermsCode": "30D",
+        "PayHold": false,
+        "CurrencyCode": "AED",
+        "TaxRegionCode": "",
+        "LegalName": ""
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

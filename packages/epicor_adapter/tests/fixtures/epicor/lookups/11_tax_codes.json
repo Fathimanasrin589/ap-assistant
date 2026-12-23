@@ -1,0 +1,113 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.SalesTaxSvc/SalesTaxes",
+    "query": {
+      "$top": "20"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.SalesTaxSvc/$metadata#SalesTaxes",
+    "value": [
+      {
+        "Company": "LB",
+        "TaxCode": "10",
+        "Description": "Supply-Standard rated",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "11",
+        "Description": "Zero Rated Supply",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "12",
+        "Description": "Exempt Supply",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "14",
+        "Description": "Out Of Scope Supply",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "20",
+        "Description": "Pur- Fully Recoverable",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "21",
+        "Description": "Pur- Partial Recoverable",
+        "Manual": false,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "23",
+        "Description": "Pur- Std- Recovery Blocked",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "24",
+        "Description": "Pur- Zero rated Purchase",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "25",
+        "Description": "Pur- Exempt Purchase",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "26",
+        "Description": "Purchase Out of Scope",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "5",
+        "Description": "Stantard",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      },
+      {
+        "Company": "LB",
+        "TaxCode": "90",
+        "Description": "Reverse Charge",
+        "Manual": true,
+        "EnableRevCharge": false,
+        "InPrice": false
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

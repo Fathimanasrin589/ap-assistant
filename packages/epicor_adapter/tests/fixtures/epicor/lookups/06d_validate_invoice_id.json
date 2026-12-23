@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/ValidateInvoiceID",
+    "query": null,
+    "body": {
+      "txtVendorID": "SUP00001",
+      "txtInvoiceNum": "NO-SUCH-INV-0001"
+    }
+  },
+  "status": 200,
+  "response": {
+    "parameters": {
+      "intVendorNum": 1,
+      "logAPInvFound": false
+    }
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

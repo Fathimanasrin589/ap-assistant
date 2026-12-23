@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.APInvoiceSvc/APInvoices",
+    "query": {
+      "$filter": "VendorNum eq 1 and InvoiceNum eq '64Invoice'",
+      "$select": "GroupID,VendorNum,InvoiceNum,InvoiceDate,Posted,DocInvoiceAmt,CurrencyCode"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.APInvoiceSvc/$metadata#APInvoices(GroupID,VendorNum,InvoiceNum,InvoiceDate,Posted,DocInvoiceAmt,CurrencyCode)",
+    "value": [
+      {
+        "VendorNum": 1,
+        "InvoiceNum": "64Invoice",
+        "InvoiceDate": "2026-04-02T00:00:00Z",
+        "GroupID": "DR020426",
+        "Posted": false,
+        "DocInvoiceAmt": 2250.0,
+        "CurrencyCode": "AED"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

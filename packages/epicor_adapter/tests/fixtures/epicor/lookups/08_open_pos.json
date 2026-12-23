@@ -1,0 +1,68 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.POSvc/POes",
+    "query": {
+      "$filter": "VendorNum eq 1 and OpenOrder eq true and Approve eq true",
+      "$select": "PONum,VendorNum,OrderDate,CurrencyCode",
+      "$expand": "PODetails($select=PONUM,POLine,PartNum,LineDesc,OrderQty,DocUnitCost)",
+      "$top": "10"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.POSvc/$metadata#POes(PONum,VendorNum,OrderDate,CurrencyCode,PODetails(PONUM,POLine,PartNum,LineDesc,OrderQty,DocUnitCost))",
+    "value": [
+      {
+        "PONum": 5,
+        "OrderDate": "2026-02-24T00:00:00Z",
+        "VendorNum": 1,
+        "CurrencyCode": "AED",
+        "PODetails": [
+          {
+            "PONUM": 5,
+            "POLine": 1,
+            "LineDesc": "Service -001",
+            "DocUnitCost": 200.0,
+            "OrderQty": 20.0,
+            "PartNum": "SER001"
+          }
+        ]
+      },
+      {
+        "PONum": 6,
+        "OrderDate": "2026-02-24T00:00:00Z",
+        "VendorNum": 1,
+        "CurrencyCode": "AED",
+        "PODetails": [
+          {
+            "PONUM": 6,
+            "POLine": 1,
+            "LineDesc": "Service -001",
+            "DocUnitCost": 200.0,
+            "OrderQty": 1.0,
+            "PartNum": "SER001"
+          }
+        ]
+      },
+      {
+        "PONum": 7,
+        "OrderDate": "2026-02-24T00:00:00Z",
+        "VendorNum": 1,
+        "CurrencyCode": "AED",
+        "PODetails": [
+          {
+            "PONUM": 7,
+            "POLine": 1,
+            "LineDesc": "Service -001",
+            "DocUnitCost": 200.0,
+            "OrderQty": 10.0,
+            "PartNum": "SER001"
+          }
+        ]
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

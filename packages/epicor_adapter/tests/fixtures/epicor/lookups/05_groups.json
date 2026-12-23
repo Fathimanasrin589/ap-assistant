@@ -1,0 +1,59 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.APInvGrpSvc/APInvGrps",
+    "query": {
+      "$select": "GroupID,ApplyDate,FiscalYear,FiscalPeriod,ActiveUserID,PostInProcess",
+      "$orderby": "ApplyDate desc",
+      "$top": "20"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.APInvGrpSvc/$metadata#APInvGrps(GroupID,ApplyDate,FiscalYear,FiscalPeriod,ActiveUserID,PostInProcess)",
+    "value": [
+      {
+        "GroupID": "AP202612",
+        "FiscalYear": 2026,
+        "FiscalPeriod": 12,
+        "ActiveUserID": "",
+        "PostInProcess": false,
+        "ApplyDate": "2026-12-21T00:00:00Z"
+      },
+      {
+        "GroupID": "AP202614",
+        "FiscalYear": 2026,
+        "FiscalPeriod": 12,
+        "ActiveUserID": "",
+        "PostInProcess": false,
+        "ApplyDate": "2026-12-21T00:00:00Z"
+      },
+      {
+        "GroupID": "AGTEST01",
+        "FiscalYear": 2026,
+        "FiscalPeriod": 12,
+        "ActiveUserID": "",
+        "PostInProcess": false,
+        "ApplyDate": "2026-12-16T00:00:00Z"
+      },
+      {
+        "GroupID": "autotest",
+        "FiscalYear": 2026,
+        "FiscalPeriod": 12,
+        "ActiveUserID": "",
+        "PostInProcess": false,
+        "ApplyDate": "2026-12-14T00:00:00Z"
+      },
+      {
+        "GroupID": "Test",
+        "FiscalYear": 2026,
+        "FiscalPeriod": 4,
+        "ActiveUserID": "clerk.one",
+        "PostInProcess": false,
+        "ApplyDate": "2026-04-02T00:00:00Z"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}
