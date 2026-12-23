@@ -4,7 +4,7 @@ Every other package depends on this one, and it depends on nothing else from the
 (import-linter contracts in pyproject.toml).
 
 What lives here:
-- ``model``   the CanonicalAPInvoice contract and ``invoice_type()``
+- ``model``   the CanonicalAPInvoice contract, ``invoice_type()`` and ``check_supported()``
 - ``erp``     ERP-neutral lookup and import types that every ERP adapter speaks
 - ``jobs``    the job record
 - ``audit``   audit event types
