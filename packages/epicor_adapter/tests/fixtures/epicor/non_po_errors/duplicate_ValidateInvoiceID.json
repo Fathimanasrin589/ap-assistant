@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/ValidateInvoiceID",
+    "query": null,
+    "body": {
+      "txtVendorID": "SUP00001",
+      "txtInvoiceNum": "AGTEST-NP-001"
+    }
+  },
+  "status": 400,
+  "response": {
+    "HttpStatus": 400,
+    "ReasonPhrase": "REST API Exception",
+    "ErrorMessage": "This invoice already exists for the selected supplier.",
+    "ErrorType": "Ice.BLException",
+    "ErrorDetails": [
+      {
+        "Message": "This invoice already exists for the selected supplier.",
+        "Type": "Error",
+        "Table": "APinvHed",
+        "Field": "InvoiceNum",
+        "Program": "Erp.Services.BO.APInvoice.dll",
+        "Method": "ValidateInvoiceID",
+        "LineNumber": 34174,
+        "ColumnNumber": 21
+      }
+    ],
+    "CorrelationId": "3ea40308-ec14-4d6f-9cba-c61088007119"
+  },
+  "recorded": "2026-12-23, company LB (training); always-empty fields dropped, sensitive values replaced"
+}
