@@ -81,21 +81,6 @@ def test_stubs_name_their_task_and_the_module_owner(relative: str) -> None:
 @pytest.mark.parametrize(
     ("module", "function", "args", "task"),
     [
-        ("ap_epicor.tableset", "rows", ({}, "APInvHed"), "#9"),
-        ("ap_epicor.tableset", "first", ({}, "APInvHed"), "#9"),
-    ],
-)
-def test_stub_raises_not_implemented_with_its_task(
-    module: str, function: str, args: tuple[Any, ...], task: str
-) -> None:
-    stub = getattr(importlib.import_module(module), function)
-    with pytest.raises(NotImplementedError, match=f"^{task} "):
-        stub(*args)
-
-
-@pytest.mark.parametrize(
-    ("module", "function", "args", "task"),
-    [
         ("ap_epicor.writer.batch", "create_or_open_batch", (None, "LB", "G1", date.today()), "#10"),
         ("ap_epicor.writer.batch", "release_batch", (None, "LB", "G1"), "#10"),
         ("ap_epicor.writer.verify", "verify_invoice", (None, "LB", 1, "INV-1"), "#18"),
