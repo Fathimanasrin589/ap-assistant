@@ -76,10 +76,14 @@ Rules R-GIT-01..14 are in `docs/RULES.md`; the full rulebook is `docs/GIT_WORKFL
   only the developer's work in progress, which you leave alone.
 - **Ownership:** two developers share this repo. Only the owner edits the files in their part of
   the work split (`docs/GIT_WORKFLOW.md` §13). Shared files (`ap_core`, `wiring.py`) change
-  only in small PRs both review.
-- **Commit, push and open PRs only when your developer asks.** Never approve or merge a PR,
-  never enable auto-merge, never use `--no-verify`, never rewrite pushed history, never
-  `--force` (`--force-with-lease` only on the developer's own work branch).
+  only in small PRs both developers agree on.
+- **PRs without review** (decided 2026-12-23): every change goes through a PR into `develop`,
+  no approval is needed, and the author squash-merges it once CI is green. Never merge while
+  CI is red or still running.
+- **Commit, push and open PRs only when your developer asks.** Merge a PR only when your
+  developer asks and CI is green. Never approve a PR, never enable auto-merge, never use
+  `--no-verify`, never rewrite pushed history, never `--force` (`--force-with-lease` only on
+  the developer's own work branch).
 - **Before committing:** the full check list passes; read `git diff --cached --stat` and the
   diff itself; it holds no secrets, `.env`, `var/`, logs, real invoices or other runtime data.
   Subjects are imperative, sentence case, at most 72 characters, no type prefix; add the
@@ -89,8 +93,9 @@ Rules R-GIT-01..14 are in `docs/RULES.md`; the full rulebook is `docs/GIT_WORKFL
 - On a `uv.lock` conflict: `git checkout --theirs uv.lock && python -m uv lock`. Never
   hand-merge `uv.lock` or `schemas/`; regenerate them.
 - **In every PR, state the merge method: "Squash and merge"** (a merge commit only for release
-  and back-merge PRs). Say when a PR touches a sensitive area, so the reviewer uses the sensitive-area checklist
-  (`docs/GIT_WORKFLOW.md` §4). PR titles carry no task number; the description says "Task N".
+  and back-merge PRs). When a PR touches a sensitive area, go through the sensitive-area
+  checklist (`docs/GIT_WORKFLOW.md` §4) and say so in the description. PR titles carry no task
+  number; the description says "Task N".
 - The tool shell can't show GitHub sign-in prompts. Anything that needs interactive auth runs
   in the user's own terminal.
 - The developer's routine is `tools/git_start_task.py` and `tools/git_finish_task.py`; they

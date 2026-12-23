@@ -25,14 +25,15 @@ Task: <!-- the task number from the work split, e.g. "Task 2". Don't write "#2":
 - [ ] One task, one branch, one PR; branch is up to date with `develop`
 - [ ] Full check list passes locally (ruff, ruff format, mypy, lint-imports, ap-schema --check, pytest)
 - [ ] Tests cover the change, including failure paths; no test calls Epicor
-- [ ] Only my own files changed (docs/GIT_WORKFLOW.md §13), or the owner reviews this PR
+- [ ] Only my own files changed (docs/GIT_WORKFLOW.md §13), or the owner knows about this PR
 - [ ] Docs updated with the behaviour
 - [ ] `CHANGELOG.md` → **Unreleased** updated (if behaviour changed)
 - [ ] Contract change? Schemas regenerated, version bump + ADR, AP Invoice Extractor team informed (R-GIT-11)
 - [ ] Dependencies changed? `pyproject.toml` and `uv.lock` committed together
 - [ ] No secrets, Epicor credentials, `.env`, `var/`, logs or real supplier invoices in the diff
 - [ ] AI-assisted commits carry the `Co-Authored-By` trailer
-- [ ] Sensitive area (docs/GIT_WORKFLOW.md §4)? The reviewer goes through the sensitive-area checklist
+- [ ] Sensitive area (docs/GIT_WORKFLOW.md §4)? I went through the sensitive-area checklist: "Sensitive-area checklist done"
+- [ ] CI is green before I merge (no review needed)
 
 ## Risk and rollback
 

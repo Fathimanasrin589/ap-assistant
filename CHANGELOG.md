@@ -45,6 +45,8 @@ versions: [Semantic Versioning](https://semver.org/).
   line total. It gives every reason, so a review screen can show them before approval.
 
 ### Changed
-- Git rules fitted to a two-developer team: every PR needs 1 approval from the other developer,
-  with a sensitive-area checklist instead of a second reviewer until the project lead joins;
-  branches use task numbers from the work split instead of GitHub issues.
+- Git rules fitted to a two-developer team: branches use task numbers from the work split
+  instead of GitHub issues.
+- Pull requests need no review any more: the author merges their own PR once the GitHub checks
+  are green, and goes through the sensitive-area checklist themselves (decided by both
+  developers on 2026-12-23).

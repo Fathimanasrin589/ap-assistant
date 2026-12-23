@@ -1,11 +1,12 @@
 # Code owners: their review is required on the paths below (docs/GIT_WORKFLOW.md §4, R-GIT-07).
 #
-# Not active yet. The team is two developers, and the project lead (Nishin, @nishinmb) is not in
-# the repository. Until he joins, sensitive PRs get 1 approval from the other developer plus the
-# sensitive-area checklist (GIT_WORKFLOW.md §4).
+# Not active. PRs need no review (decided 2026-12-23): the author goes through the sensitive-area
+# checklist (GIT_WORKFLOW.md §4) and merges once CI is green. The project lead (Nishin,
+# @nishinmb) is not in the repository yet.
 #
-# When he joins: remove the leading "# " from the lines below, then (on a plan that enforces it)
-# turn on "Require review from Code Owners" (GIT_WORKFLOW.md §9.2). The last matching pattern wins.
+# If he later makes his review required: remove the leading "# " from the lines below, then (on
+# a plan that enforces it) turn on "Require review from Code Owners" (GIT_WORKFLOW.md §9.2).
+# The last matching pattern wins.
 
 # Contracts, money and generated schemas
 # /packages/core/                                         @nishinmb

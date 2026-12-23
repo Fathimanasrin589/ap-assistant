@@ -37,8 +37,8 @@ Run that whole check list before every commit.
 ## Git
 Work on a `<type>/<task>-<slug>` branch from `develop` (for example `feat/2-core-contracts`,
 where 2 is the task number from the work split).
-Never commit or push to `main` or `develop`. Open a PR to `develop`, have the other developer
-review it, and **Squash and merge**.
+Never commit or push to `main` or `develop` directly. Open a PR to `develop`, wait for the
+green CI tick, and **Squash and merge** it yourself: no review is needed.
 
 ```bash
 python tools/git_start_task.py feat 16 receipt-lines   # fresh branch from an up-to-date develop
