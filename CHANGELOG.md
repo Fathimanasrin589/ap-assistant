@@ -37,6 +37,9 @@ versions: [Semantic Versioning](https://semver.org/).
   approved supplier, number, dates, currency and total. It stops before saving when a value is
   missing or Epicor changed one, and reports a header saved with other values. Epicor sets the
   due date from the supplier's terms. Foreign currency is not tested in Epicor yet.
+- The non-PO line writer: adds every invoice line and replaces Epicor's default GL account with
+  the approved one. A line without a quantity or unit price is entered as quantity 1 at the
+  printed line total. Several lines are not tested in Epicor yet.
 - A check for invoices release 1 can't import (`ap_core.model.check_supported`): a discount, a
   line split over several GL accounts, or a non-PO line whose quantity x unit price is not its
   line total. It gives every reason, so a review screen can show them before approval.
