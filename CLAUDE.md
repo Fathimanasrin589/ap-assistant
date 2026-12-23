@@ -19,7 +19,9 @@ The design, implementation plan and work split (Person A = Fathima Nasrin, Perso
 Nandhana; tasks #1-#26) are in the doc *Epicor AP invoice adapter: design*
 (https://claude.ai/artifact/8evb6tVtkpRLipXcNrg62u). The project lead is Nishin (`@nishinmb`),
 not in the repository yet. The verified Epicor calls are in
-`Bank-Extractor/AP_ASSISTANT_DEVELOPMENT_GUIDE.md` §8. Plumbing is copied from
+`docs/specs/AP_ASSISTANT_DEVELOPMENT_GUIDE.md` §8; what step 0 found on the real system is in
+`docs/epicor/` and `packages/epicor_adapter/tests/fixtures/epicor/*/README.md`, and wins
+where the two differ. Plumbing is copied from
 `../recon-assistant` (money, errors, connection store, client, registry, safe import).
 
 ## Map
@@ -28,7 +30,7 @@ not in the repository yet. The verified Epicor calls are in
 | `packages/core` → `ap_core` | Model, money, enums, ports, errors. **Depends on nothing.** |
 | `packages/epicor_adapter` → `ap_epicor` | Epicor client, lookups, writers (group, header, lines, GL, tax, verify, attach) |
 | `packages/orchestrator` → `ap_orchestrator` | Import workflow, `run_safe_import`, registry, FastAPI app |
-| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook) |
+| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook), `epicor/` (step 0 findings), `specs/` (source documents, read-only) |
 | `tools/` | `git_start_task.py`, `git_finish_task.py` (git routine helpers) |
 
 ## Non-negotiable rules
