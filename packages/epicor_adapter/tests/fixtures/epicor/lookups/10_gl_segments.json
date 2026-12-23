@@ -1,0 +1,49 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.COASegValuesSvc/COASegValues",
+    "query": {
+      "$filter": "COACode eq 'Main' and ActiveFlag eq true and (SegmentNbr eq 2 or SegmentNbr eq 3)",
+      "$select": "SegmentNbr,SegmentCode,SegmentName",
+      "$top": "100"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.COASegValuesSvc/$metadata#COASegValues(SegmentNbr,SegmentCode,SegmentName)",
+    "value": [
+      {
+        "SegmentNbr": 2,
+        "SegmentCode": "10015",
+        "SegmentName": " Department 10015"
+      },
+      {
+        "SegmentNbr": 2,
+        "SegmentCode": "80001",
+        "SegmentName": " Department 80001"
+      },
+      {
+        "SegmentNbr": 2,
+        "SegmentCode": "90001",
+        "SegmentName": " Department 90001"
+      },
+      {
+        "SegmentNbr": 3,
+        "SegmentCode": "2002",
+        "SegmentName": " Product 2002"
+      },
+      {
+        "SegmentNbr": 3,
+        "SegmentCode": "2003",
+        "SegmentName": " Product 2003"
+      },
+      {
+        "SegmentNbr": 3,
+        "SegmentCode": "2004",
+        "SegmentName": " Product 2004"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

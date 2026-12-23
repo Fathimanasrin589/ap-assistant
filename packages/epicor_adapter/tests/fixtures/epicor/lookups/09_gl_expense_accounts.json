@@ -1,0 +1,61 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.GLAcctDispSvc/GLAcctDisps",
+    "query": {
+      "$filter": "Active eq true and COACode eq 'Main' and CatType eq 'I'",
+      "$select": "GLAccount,GLAcctDisp1,AccountDesc,NormalBalance,CategoryDesc",
+      "$top": "50"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.GLAcctDispSvc/$metadata#GLAcctDisps(GLAccount,GLAcctDisp1,AccountDesc,NormalBalance,CategoryDesc)",
+    "value": [
+      {
+        "GLAccount": "301101",
+        "GLAcctDisp1": null,
+        "AccountDesc": "Room Revenue",
+        "NormalBalance": "C",
+        "CategoryDesc": "Revenue - Rooms – overtime"
+      },
+      {
+        "GLAccount": "302101",
+        "GLAcctDisp1": null,
+        "AccountDesc": "F&B Revenue",
+        "NormalBalance": "C",
+        "CategoryDesc": "Rev Food & bevg Point in time"
+      },
+      {
+        "GLAccount": "401101",
+        "GLAcctDisp1": null,
+        "AccountDesc": "F&B Cost of Sales",
+        "NormalBalance": "D",
+        "CategoryDesc": "Exp.-Food and beverage cost"
+      },
+      {
+        "GLAccount": "403008",
+        "GLAcctDisp1": null,
+        "AccountDesc": "Other Operating Cost",
+        "NormalBalance": "D",
+        "CategoryDesc": "Exp.-Other operating expenses"
+      },
+      {
+        "GLAccount": "501001",
+        "GLAcctDisp1": null,
+        "AccountDesc": "Basic Salary",
+        "NormalBalance": "D",
+        "CategoryDesc": "Expenses-Staff costs"
+      },
+      {
+        "GLAccount": "501005",
+        "GLAcctDisp1": null,
+        "AccountDesc": "Contracted Labor",
+        "NormalBalance": "D",
+        "CategoryDesc": "Expenses-Staff costs"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

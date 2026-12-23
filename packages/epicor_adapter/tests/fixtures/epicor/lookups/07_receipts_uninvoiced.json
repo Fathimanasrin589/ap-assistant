@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.ReceiptSvc/RcvDtls",
+    "query": {
+      "$filter": "VendorNum eq 1 and Invoiced eq false",
+      "$select": "VendorNum,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,VendorQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Invoiced",
+      "$top": "25"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.ReceiptSvc/$metadata#RcvDtls(VendorNum,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,VendorQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Invoiced)",
+    "value": [
+      {
+        "VendorNum": 1,
+        "PackSlip": "11-1",
+        "PackLine": 1,
+        "Invoiced": false,
+        "PartNum": "SER001",
+        "PONum": 11,
+        "POLine": 1,
+        "PORelNum": 1,
+        "PartDescription": "Service -001",
+        "VendorQty": 10.0,
+        "ReceiptDate": null,
+        "DocVendorUnitCost": 500.0,
+        "CurrencyCode": "AED"
+      },
+      {
+        "VendorNum": 1,
+        "PackSlip": "11-2",
+        "PackLine": 1,
+        "Invoiced": false,
+        "PartNum": "SER001",
+        "PONum": 11,
+        "POLine": 1,
+        "PORelNum": 1,
+        "PartDescription": "Service -001",
+        "VendorQty": 10.0,
+        "ReceiptDate": null,
+        "DocVendorUnitCost": 500.0,
+        "CurrencyCode": "AED"
+      },
+      {
+        "VendorNum": 1,
+        "PackSlip": "11-3",
+        "PackLine": 1,
+        "Invoiced": false,
+        "PartNum": "SER001",
+        "PONum": 11,
+        "POLine": 1,
+        "PORelNum": 1,
+        "PartDescription": "Service -001",
+        "VendorQty": 10.0,
+        "ReceiptDate": null,
+        "DocVendorUnitCost": 500.0,
+        "CurrencyCode": "AED"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

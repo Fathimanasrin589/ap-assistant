@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.APInvoiceSvc/APInvoices",
+    "query": {
+      "$select": "GroupID,VendorNum,InvoiceNum,InvoiceDate,Posted,DocInvoiceAmt,CurrencyCode",
+      "$top": "5"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.APInvoiceSvc/$metadata#APInvoices(GroupID,VendorNum,InvoiceNum,InvoiceDate,Posted,DocInvoiceAmt,CurrencyCode)",
+    "value": [
+      {
+        "VendorNum": 1,
+        "InvoiceNum": "64Invoice",
+        "InvoiceDate": "2026-04-02T00:00:00Z",
+        "GroupID": "DR020426",
+        "Posted": false,
+        "DocInvoiceAmt": 2250.0,
+        "CurrencyCode": "AED"
+      },
+      {
+        "VendorNum": 1,
+        "InvoiceNum": "AG-Test",
+        "InvoiceDate": "2026-12-21T00:00:00Z",
+        "GroupID": "AP202614",
+        "Posted": false,
+        "DocInvoiceAmt": 100.0,
+        "CurrencyCode": "AED"
+      },
+      {
+        "VendorNum": 1,
+        "InvoiceNum": "AGTEST-MISC-001",
+        "InvoiceDate": "2026-12-16T00:00:00Z",
+        "GroupID": "AGTEST01",
+        "Posted": false,
+        "DocInvoiceAmt": 100.0,
+        "CurrencyCode": "AED"
+      }
+    ]
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

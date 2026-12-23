@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "Erp.BO.APInvoiceSvc/APInvoices",
+    "query": {
+      "$filter": "VendorNum eq 1 and InvoiceNum eq 'NO-SUCH-INV-0001'",
+      "$select": "GroupID,VendorNum,InvoiceNum,InvoiceDate,Posted,DocInvoiceAmt,CurrencyCode"
+    },
+    "body": null
+  },
+  "status": 200,
+  "response": {
+    "@odata.context": "https://epicor.example/server/api/v2/odata/LB/Erp.BO.APInvoiceSvc/$metadata#APInvoices(GroupID,VendorNum,InvoiceNum,InvoiceDate,Posted,DocInvoiceAmt,CurrencyCode)",
+    "value": []
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}

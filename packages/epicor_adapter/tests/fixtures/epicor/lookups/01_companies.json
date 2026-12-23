@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Ice.Lib.BOReaderSvc/GetList",
+    "query": null,
+    "body": {
+      "serviceNamespace": "Ice:BO:Company",
+      "whereClause": "",
+      "columnList": "Company,Name"
+    }
+  },
+  "status": 200,
+  "response": {
+    "returnObj": {
+      "CompanyList": [
+        {
+          "Company": "FA",
+          "Name": "Company FA"
+        },
+        {
+          "Company": "KM",
+          "Name": "Company KM"
+        },
+        {
+          "Company": "LB",
+          "Name": "Company LB"
+        },
+        {
+          "Company": "NF",
+          "Name": "Company NF"
+        },
+        {
+          "Company": "RA",
+          "Name": "Company RA"
+        }
+      ]
+    }
+  },
+  "recorded": "2026-12-23, company LB (training); trimmed and anonymised"
+}
