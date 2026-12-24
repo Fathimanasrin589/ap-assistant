@@ -50,6 +50,10 @@ versions: [Semantic Versioning](https://semver.org/).
 - `docs/OPEN_QUESTIONS.md`: the decisions still open for Finance, the Epicor admin and the
   project lead, what the code does until each is answered, and what is not yet proven in
   Epicor.
+- The import state machine (`docs/STATE_MACHINE.md`): an approved invoice is submitted once
+  and retried at most once, and only after a lookup did not find it. A half-written invoice
+  ends as IMPORT_INCOMPLETE, never retried. Every state change is saved together with its
+  audit event.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split

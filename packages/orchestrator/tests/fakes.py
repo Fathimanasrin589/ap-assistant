@@ -597,6 +597,27 @@ def make_invoice(
     )
 
 
+def make_job(
+    *,
+    state: JobState = JobState.APPROVED,
+    invoice: CanonicalAPInvoice | None = None,
+    import_attempts: int = 0,
+    **invoice_options: Any,
+) -> Job:
+    """An approved job for company LB holding ``make_invoice(**invoice_options)``."""
+    job_id = uuid4()
+    return Job(
+        job_id=job_id,
+        state=state,
+        company="LB",
+        invoice=invoice if invoice is not None else make_invoice(job_id=job_id, **invoice_options),
+        import_attempts=import_attempts,
+        created_by="fathima",
+        created_at_utc=FIXED_NOW,
+        updated_at_utc=FIXED_NOW,
+    )
+
+
 class FakeClock:
     """A fixed UTC clock that tests move forward explicitly."""
 
