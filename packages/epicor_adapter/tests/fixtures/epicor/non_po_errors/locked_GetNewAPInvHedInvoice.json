@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvoiceSvc/GetNewAPInvHedInvoice",
+    "query": null,
+    "body": {
+      "cGroupID": "AGTEST02",
+      "ds": {}
+    }
+  },
+  "status": 400,
+  "response": {
+    "HttpStatus": 400,
+    "ReasonPhrase": "REST API Exception",
+    "ErrorMessage": "Group AGTEST02 is in use by another user.",
+    "ErrorType": "Ice.BLException",
+    "ErrorDetails": [
+      {
+        "Message": "Group AGTEST02 is in use by another user.",
+        "Type": "Error",
+        "Program": "Erp.Services.BO.APInvoice.dll",
+        "Method": "createttAPInvHed",
+        "LineNumber": 25643,
+        "ColumnNumber": 17
+      }
+    ],
+    "CorrelationId": "82a6501c-de57-476f-bcfa-da5a2083cc77"
+  },
+  "recorded": "2026-12-24, company LB (training); always-empty fields dropped, sensitive values replaced"
+}

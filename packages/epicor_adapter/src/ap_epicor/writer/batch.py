@@ -10,6 +10,10 @@ Epicor lets one session edit a group at a time (``ActiveUserID``). Rules:
 - Never ``GetByID`` a group just to read it: that locks it again. Groups are read as a list.
 - Never unlock a group another user holds.
 
+Tested with a second Epicor user (#33): Lock Group puts that user's name in ``ActiveUserID``, and
+the group is refused here. Epicor itself also refuses a new invoice in the group and the unlock
+(HTTP 400), so a lock made after our check is respected too.
+
 Creating a group locks it to the API user. An existing group is used without locking it: step 0
 (#5) saved invoices in an unlocked group, and Epicor's lock call is not proven yet.
 

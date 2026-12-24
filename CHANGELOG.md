@@ -32,7 +32,9 @@ versions: [Semantic Versioning](https://semver.org/).
   a half-written invoice is recognised after an unclear import.
 - The AP group writer: creates the group or uses the existing one, and unlocks it afterwards.
   A group locked by another user, being posted, or with another apply date than the approved
-  one is refused with a clear message; another user's lock is never removed.
+  one is refused with a clear message; another user's lock is never removed. Tested in Epicor
+  with a second user: Epicor also refuses a new invoice in a locked group and unlocking it, and
+  both refusals show a clear message.
 - The invoice header writer: creates the unposted invoice header in the AP group with the
   approved supplier, number, dates, currency and total. It stops before saving when a value is
   missing or Epicor changed one, and reports a header saved with other values. Epicor sets the

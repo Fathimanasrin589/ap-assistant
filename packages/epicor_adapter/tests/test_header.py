@@ -257,6 +257,18 @@ async def test_a_currency_without_an_exchange_rate_is_rejected() -> None:
     assert "UpdateMaster" not in replay.methods
 
 
+# ------------------------------------------------------------------ a locked group
+async def test_a_group_locked_after_our_check_stops_at_the_first_call() -> None:
+    path = FIXTURES.parent / "non_po_errors" / "locked_GetNewAPInvHedInvoice.json"
+    error = json.loads(path.read_text(encoding="utf-8"))
+    replay = Replay((error["status"], error["response"]))
+    with pytest.raises(ErpRejectedError) as caught:
+        await write(replay)
+    assert not isinstance(caught.value, ErpPartialWriteError)
+    assert "Another user has this AP group locked" in caught.value.user_message
+    assert replay.methods == METHODS[:1]
+
+
 # ------------------------------------------------------------------ the save
 async def test_a_refused_save_is_rejected_and_sent_once() -> None:
     error = json.loads(

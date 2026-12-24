@@ -18,9 +18,9 @@ the connection or Epicor's setup.
 
 A read never changes Epicor, so a read failure is never ambiguous.
 
-KNOWN_MESSAGES holds the AP texts recorded in step 0 (#5), each with the fix shown to the user:
-duplicate supplier + invoice number. Still to record: group locked by another user, supplier
-inactive or on PayHold. Any other 4xx shows Epicor's own message.
+KNOWN_MESSAGES holds the AP texts recorded in Epicor (#5, #33), each with the fix shown to the
+user: duplicate supplier + invoice number, and a group locked by another user. Still to record:
+supplier inactive or on PayHold. Any other 4xx shows Epicor's own message.
 """
 
 from __future__ import annotations
@@ -56,12 +56,26 @@ _DUPLICATE_INVOICE = (
     "Check the existing invoice in Epicor before entering it again."
 )
 
-#: The error texts recorded in step 0 (#5), see docs/epicor/step0-non-po.md.
+# Neither text says "nothing was saved": Epicor could refuse a later call for the same reason.
+_GROUP_LOCKED = (
+    "Another user has this AP group locked in Epicor. Ask them to unlock it, or choose another "
+    "group."
+)
+_GROUP_NOT_UNLOCKED = (
+    "This AP group is locked by another user in Epicor, so it was not unlocked. Ask them to "
+    "unlock it when they are done."
+)
+
+#: The error texts recorded in Epicor (#5, #33), see docs/epicor/step0-non-po.md.
 KNOWN_MESSAGES: tuple[KnownMessage, ...] = (
     # APInvoiceSvc/ValidateInvoiceID
     KnownMessage("This invoice already exists for the selected supplier", _DUPLICATE_INVOICE),
     # APInvoiceSvc/UpdateMaster, saving the header
     KnownMessage("The Invoice Number must be unique", _DUPLICATE_INVOICE),
+    # APInvoiceSvc/GetNewAPInvHedInvoice: "Group <id> is in use by another user."
+    KnownMessage("is in use by another user", _GROUP_LOCKED),
+    # APInvGrpSvc/UnlockGroup
+    KnownMessage("The Group is locked by a different user", _GROUP_NOT_UNLOCKED),
 )
 
 
