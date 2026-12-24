@@ -106,6 +106,13 @@ def _check_rows(ds: Tableset, wanted: dict[str, TaxMapping], currency: str) -> s
     return found
 
 
+def check_saved_tax(ds: Tableset, wanted: dict[str, TaxMapping], currency: str) -> None:
+    """ErpRejectedError unless the saved tax rows are exactly the approved ones."""
+    missing = wanted.keys() - _check_rows(ds, wanted, currency)
+    if missing:
+        raise ErpRejectedError(f"Epicor did not save tax code {', '.join(sorted(missing))}")
+
+
 async def _add_row(
     client: EpicorClient,
     ds: Tableset,
@@ -171,9 +178,7 @@ async def write_tax(
                 ds = await _add_row(
                     client, ds, code, mapping, currency, correlation_id=correlation_id
                 )
-        missing = wanted.keys() - _check_rows(ds, wanted, currency)
-        if missing:
-            raise ErpRejectedError(f"Epicor did not save tax code {', '.join(sorted(missing))}")
+        check_saved_tax(ds, wanted, currency)
     except (ErpAmbiguousError, ErpPartialWriteError):
         raise
     except ApError as exc:
