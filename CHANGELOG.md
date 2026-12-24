@@ -80,6 +80,13 @@ versions: [Semantic Versioning](https://semver.org/).
   is written, then the header, the non-PO or PO lines, the tax and the final check, for all three
   import types. The adapter now uses the stored Epicor connection, and says clearly when there is
   none. Not tested as a whole in Epicor yet.
+- The dev API with Swagger (`http://127.0.0.1:8000/docs`, `tools/run_local.py`): set up and
+  test the Epicor connection (`PUT /erp/connection`; a failed test puts the previous connection
+  back, and no secret is ever returned), read every lookup live, and import a finished invoice
+  JSON with the real safe import (`POST /dev/import`, only with `AP_DEV_ENDPOINTS=true`, never
+  in production). Sample invoices for the four import types are in `samples/invoices/`
+  (`tools/make_invoice_samples.py`). Jobs and audit events are kept in memory until the SQL
+  store exists. The Epicor adapter is registered by task 22.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split

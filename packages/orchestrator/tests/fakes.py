@@ -6,9 +6,8 @@ Owner: Person A. Task #7 (test/7-fakes).
 - ``FakeErpAdapter`` plays Epicor. ``ImportOutcome`` switches how ``import_ap_invoice``
   answers, so the safe import (#15) can rehearse every path in the design doc's adapter
   workflow: confirmed, rejected, half written, unknown outcome, retry.
-- ``FakeJobStore`` keeps jobs with optimistic locking and the in-flight lock, and appends
-  audit events in the same "transaction" as the job write.
-- ``FakeAuditLog`` is append-only and hash-chained, like the real one.
+- ``FakeJobStore`` and ``FakeAuditLog`` are the app's own in-memory store and audit log
+  (``ap_orchestrator.memory``) on the fixed test clock.
 - ``FakeClock`` returns a fixed UTC time that tests can move forward.
 
 All data is synthetic. Every call is recorded in ``FakeErpAdapter.calls`` so tests can check
@@ -18,7 +17,6 @@ the order (audit before the first call, unlock after an error, no second write).
 from __future__ import annotations
 
 import hashlib
-import json
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -26,7 +24,6 @@ from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
-from ap_core.audit import AuditEvent, NewAuditEvent
 from ap_core.enums import (
     BatchAction,
     BillingMode,
@@ -50,13 +47,10 @@ from ap_core.erp import (
     SubmittedInvoiceImport,
 )
 from ap_core.errors import (
-    ConcurrencyConflict,
     ErpAmbiguousError,
     ErpConfigurationError,
     ErpPartialWriteError,
     ErpRejectedError,
-    ImportInFlight,
-    NotFoundError,
 )
 from ap_core.jobs import Job
 from ap_core.model import (
@@ -72,6 +66,7 @@ from ap_core.model import (
     TaxMapping,
     invoice_type,
 )
+from ap_orchestrator.memory import MemoryAuditLog, MemoryJobStore
 
 #: The user the fake ERP opens groups as (the real one: the integration user).
 API_USER = "ap-assist"
@@ -413,106 +408,19 @@ class FakeErpAdapter:
                 )
 
 
-class FakeAuditLog:
-    """Append-only, hash-chained audit log in memory."""
+class FakeAuditLog(MemoryAuditLog):
+    """Append-only, hash-chained audit log in memory, on the fixed test clock."""
 
     def __init__(self, clock: FakeClock | None = None) -> None:
-        self._clock = clock or FakeClock()
-        self.events: list[AuditEvent] = []
-
-    @staticmethod
-    def _hash(prev_hash: str | None, event: NewAuditEvent) -> str:
-        canonical = json.dumps(event.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(f"{prev_hash or ''}{canonical}".encode()).hexdigest()
-
-    async def append(self, event: NewAuditEvent) -> AuditEvent:
-        prev_hash = self.events[-1].hash if self.events else None
-        stored = AuditEvent(
-            **event.model_dump(),
-            event_id=uuid4(),
-            sequence=len(self.events) + 1,
-            timestamp_utc=self._clock.now(),
-            prev_hash=prev_hash,
-            hash=self._hash(prev_hash, event),
-        )
-        self.events.append(stored)
-        return stored
-
-    async def list_for_job(self, job_id: UUID) -> Sequence[AuditEvent]:
-        return [e for e in self.events if e.job_id == job_id]
-
-    async def verify_chain(self) -> bool:
-        prev_hash: str | None = None
-        for stored in self.events:
-            fields = {
-                k: v for k, v in stored.model_dump().items() if k in NewAuditEvent.model_fields
-            }
-            if stored.prev_hash != prev_hash:
-                return False
-            if stored.hash != self._hash(prev_hash, NewAuditEvent(**fields)):
-                return False
-            prev_hash = stored.hash
-        return True
+        super().__init__(clock or FakeClock())
 
 
-class FakeJobStore:
+class FakeJobStore(MemoryJobStore):
     """Jobs with optimistic locking, the in-flight lock, and audit events written together
-    with the job (the real store does both in one transaction)."""
+    with the job: the app's own ``MemoryJobStore`` on the fixed test clock."""
 
     def __init__(self, audit: FakeAuditLog | None = None) -> None:
-        self.audit = audit or FakeAuditLog()
-        self.jobs: dict[UUID, Job] = {}
-        self.inflight: dict[InvoiceKey, UUID] = {}
-
-    async def create(self, job: Job, *, events: Sequence[NewAuditEvent] = ()) -> Job:
-        if job.job_id in self.jobs:
-            raise ConcurrencyConflict(f"job {job.job_id} already exists")
-        self.jobs[job.job_id] = job
-        for event in events:
-            await self.audit.append(event)
-        return job
-
-    async def get(self, job_id: UUID) -> Job:
-        try:
-            return self.jobs[job_id]
-        except KeyError:
-            raise NotFoundError(f"job {job_id} not found") from None
-
-    async def save(
-        self, job: Job, *, expected_version: int, events: Sequence[NewAuditEvent] = ()
-    ) -> Job:
-        current = await self.get(job.job_id)
-        if current.version != expected_version:
-            raise ConcurrencyConflict(
-                f"job {job.job_id} is at version {current.version}, not {expected_version}"
-            )
-        saved = job.model_copy(update={"version": expected_version + 1})
-        self.jobs[job.job_id] = saved
-        for event in events:
-            await self.audit.append(event)
-        return saved
-
-    async def list_in_states(self, states: Sequence[JobState]) -> Sequence[Job]:
-        return [job for job in self.jobs.values() if job.state in states]
-
-    async def acquire_inflight(
-        self, company: str, vendor_internal_id: str, invoice_number: str, *, job_id: UUID
-    ) -> None:
-        key = (company, vendor_internal_id, invoice_number)
-        holder = self.inflight.get(key)
-        if holder is not None and holder != job_id:
-            raise ImportInFlight(
-                f"{key} is being imported by job {holder}",
-                user_message=f"Invoice {invoice_number} is already being imported.",
-            )
-        self.inflight[key] = job_id
-
-    async def release_inflight(
-        self, company: str, vendor_internal_id: str, invoice_number: str, *, job_id: UUID
-    ) -> None:
-        key = (company, vendor_internal_id, invoice_number)
-        if self.inflight.get(key) == job_id:
-            del self.inflight[key]
+        super().__init__(audit or FakeAuditLog())
 
 
 def make_invoice(

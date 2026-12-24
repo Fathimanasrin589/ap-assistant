@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "job_context": {
+    "job_id": "00000000-0000-0000-0000-000000000000",
+    "file_name": "AGTEST-DEV-TX-001.pdf",
+    "file_fingerprint_sha256": "d5cdd450b1d38b70c3fb84929e7e482a7e0d89821b7c419d90d62b12f5d4d10c",
+    "extractor_used": "MANUAL_JSON",
+    "ai_attempts_count": 0,
+    "target_erp": "EPICOR",
+    "company": "LB"
+  },
+  "invoice_header": {
+    "document_kind": "INVOICE",
+    "invoice_number": "AGTEST-DEV-TX-001",
+    "invoice_date": "2026-12-24",
+    "due_date": null,
+    "currency": "AED",
+    "supplier_name": "Test supplier SUP00001",
+    "supplier_tax_id": null,
+    "po_number": null,
+    "subtotal_amount": "100.00",
+    "tax_amount": "5.00",
+    "discount_amount": null,
+    "total_amount": "105.00",
+    "header_confidence_score": null
+  },
+  "invoice_lines": [
+    {
+      "line_number": 1,
+      "description": "Test consulting service",
+      "quantity": "1",
+      "unit_price": "100.00",
+      "line_total": "100.00",
+      "confidence_score": null,
+      "user_corrected": false
+    }
+  ],
+  "tax_lines": [
+    {
+      "rate_percent": "5",
+      "taxable_amount": "100.00",
+      "tax_amount": "5.00",
+      "description": null
+    }
+  ],
+  "erp_resolution": {
+    "billing_mode": "NON_PO",
+    "vendor": {
+      "vendor_internal_id": "1",
+      "vendor_code": "SUP00001",
+      "vendor_name": null,
+      "terms_code": null
+    },
+    "currency_erp_code": "AED",
+    "batch_action": "CREATE",
+    "batch_id": "AGTEST07",
+    "apply_date": "2026-12-24",
+    "lines": [
+      {
+        "line_number": 1,
+        "gl_allocations": [
+          {
+            "gl_account": "601090|80001|2005|LB",
+            "amount": "100.00"
+          }
+        ],
+        "matched_receipts": []
+      }
+    ],
+    "tax_mappings": [
+      {
+        "tax_code": "20",
+        "treatment": "STANDARD",
+        "taxable_amount": "100.00",
+        "tax_amount": "5.00"
+      }
+    ],
+    "doc_type_id": "APINV"
+  },
+  "approval_and_import": {
+    "approved_by": null,
+    "approved_at_utc": null,
+    "import_status": "NOT_STARTED",
+    "import_attempts": 0,
+    "erp_batch_ref": null,
+    "erp_invoice_ref": null,
+    "attachment_uploaded": null,
+    "erp_correlation_id": null
+  }
+}
