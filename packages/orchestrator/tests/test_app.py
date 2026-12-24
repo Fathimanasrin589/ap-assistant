@@ -21,7 +21,7 @@ from ap_orchestrator.wiring import build_app
 from .fakes import FIXED_NOW, FakeAuditLog, FakeClock, FakeErpAdapter, FakeJobStore, ImportOutcome
 
 SAMPLES = Path(__file__).resolve().parents[3] / "samples" / "invoices"
-KEY, PASSWORD = "secret-key-123", "secret-password-456"
+KEY, PASSWORD = "fake-api-key-123", "fake-password-456"
 PDF = b"%PDF-1.4\n% synthetic test file\n%%EOF\n"
 
 CONNECTION = {
@@ -41,8 +41,8 @@ def stored(company: str = "LB", *, tested: bool = True) -> StoredConnection:
             company=company,
             plant="MfgSys",
             username="olduser",
-            api_key=SecretStr("old-key"),
-            password=SecretStr("old-password"),
+            api_key=SecretStr("fake-old-key"),
+            password=SecretStr("fake-old-password"),
         ),
         last_tested_at=FIXED_NOW if tested else None,
     )
