@@ -11,7 +11,7 @@ class TargetErp(StrEnum):
 
 class DocumentKind(StrEnum):
     INVOICE = "INVOICE"
-    CREDIT_NOTE = "CREDIT_NOTE"  # not imported in release 1 (open question: credit notes)
+    CREDIT_NOTE = "CREDIT_NOTE"  # not imported in release 1 (Q-FIN-06)
 
 
 class ExtractorUsed(StrEnum):

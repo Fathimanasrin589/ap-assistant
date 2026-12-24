@@ -30,12 +30,14 @@ where the two differ. Plumbing is copied from
 | `packages/core` → `ap_core` | Model, money, enums, ports, errors. **Depends on nothing.** |
 | `packages/epicor_adapter` → `ap_epicor` | Epicor client, lookups, writers (group, header, lines, GL, tax, verify, attach) |
 | `packages/orchestrator` → `ap_orchestrator` | Import workflow, `run_safe_import`, registry, FastAPI app |
-| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook), `epicor/` (step 0 findings), `specs/` (source documents, read-only) |
+| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook), `OPEN_QUESTIONS.md` (decisions still open), `epicor/` (step 0 findings), `specs/` (source documents, read-only) |
 | `tools/` | `git_start_task.py`, `git_finish_task.py` (git routine helpers) |
 
 ## Non-negotiable rules
 - **Never guess a value.** Missing is `None`, never 0. Never adjust extracted numbers to make
   an invoice balance. The adapter never chooses a supplier, group, GL or tax code itself.
+- **Open questions** are in `docs/OPEN_QUESTIONS.md`. Never decide one silently: ask, or take
+  the safe choice written there and cite its ID (`Q-FIN-01`). Add new ones as you find them.
 - **Money is `Decimal`**, never `float`. Compare with `money.amounts_equal`. Round with
   ROUND_HALF_UP. Amounts are unsigned.
 - **Unposted only.** The adapter never calls a posting method (`PrePostGroupInvoices`).
