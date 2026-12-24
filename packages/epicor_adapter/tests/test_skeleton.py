@@ -3,11 +3,8 @@
 from __future__ import annotations
 
 import ast
-import asyncio
-import importlib
 import re
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -75,17 +72,3 @@ def test_stubs_name_their_task_and_the_module_owner(relative: str) -> None:
         match = STUB_RE.match(message)
         assert match, f"{relative}: stub message {message!r} must start '#<task> (Person X): '"
         assert match["person"] == EXPECTED_OWNERS[relative], f"{relative}: {message!r}"
-
-
-@pytest.mark.parametrize(
-    ("module", "function", "args", "task"),
-    [
-        ("ap_epicor.writer.verify", "verify_invoice", (None, "LB", 1, "INV-1"), "#18"),
-    ],
-)
-def test_writer_stub_raises_not_implemented_with_its_task(
-    module: str, function: str, args: tuple[Any, ...], task: str
-) -> None:
-    stub = getattr(importlib.import_module(module), function)
-    with pytest.raises(NotImplementedError, match=f"^{task} "):
-        asyncio.run(stub(*args, correlation_id="test"))

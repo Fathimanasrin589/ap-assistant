@@ -138,6 +138,14 @@ def _differences(row: dict[str, Any], want: _Header, *, total_field: str) -> lis
     return [name for name, ok in same.items() if not ok]
 
 
+def saved_header_differences(
+    ds: Tableset, invoice: CanonicalAPInvoice, *, correlation_id: str
+) -> list[str]:
+    """The names of the values in the saved header that are not the approved ones."""
+    want = _expected(invoice, correlation_id=correlation_id)
+    return _differences(first(ds, TABLE), want, total_field="DocInvoiceVendorAmt")
+
+
 def _epicor_date(value: date) -> str:
     return f"{value.isoformat()}T00:00:00"
 

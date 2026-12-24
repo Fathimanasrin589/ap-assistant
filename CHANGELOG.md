@@ -68,6 +68,10 @@ versions: [Semantic Versioning](https://semver.org/).
   invoice net amount. Before saving the lines it checks Epicor's selection and total; after
   saving, it checks that exactly those lines were billed, once each. Several lines and pack
   slips are not tested in Epicor yet.
+- The final check of a written invoice: reads it back from Epicor and accepts it only when the
+  header and every line variance are exactly 0.00, the header values and tax rows are the
+  approved ones, and it is unposted. Otherwise it reports the invoice as incomplete, with every
+  difference.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split
