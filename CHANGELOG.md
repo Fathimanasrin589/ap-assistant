@@ -68,6 +68,10 @@ versions: [Semantic Versioning](https://semver.org/).
   invoice net amount. Before saving the lines it checks Epicor's selection and total; after
   saving, it checks that exactly those lines were billed, once each. Several lines and pack
   slips are not tested in Epicor yet.
+- Attaching the invoice PDF (`docs/epicor/step0-attach.md`): uploads it to the document type's
+  storage under a name unique per supplier and invoice number, and links it to the invoice
+  once, never twice. Only real PDFs are accepted. A file stored but not linked is reported with
+  its path. For testing, LB got an attachment type and the document type `APINV`.
 - The final check of a written invoice: reads it back from Epicor and accepts it only when the
   header and every line variance are exactly 0.00, the header values and tax rows are the
   approved ones, and it is unposted. Otherwise it reports the invoice as incomplete, with every
