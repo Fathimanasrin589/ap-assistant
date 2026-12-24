@@ -72,6 +72,10 @@ versions: [Semantic Versioning](https://semver.org/).
   header and every line variance are exactly 0.00, the header values and tax rows are the
   approved ones, and it is unposted. Otherwise it reports the invoice as incomplete, with every
   difference.
+- The complete Epicor import (`EpicorAdapter.import_ap_invoice`): runs every check before anything
+  is written, then the header, the non-PO or PO lines, the tax and the final check, for all three
+  import types. The adapter now uses the stored Epicor connection, and says clearly when there is
+  none. Not tested as a whole in Epicor yet.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split
