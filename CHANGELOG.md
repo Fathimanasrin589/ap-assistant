@@ -50,3 +50,8 @@ versions: [Semantic Versioning](https://semver.org/).
 - Pull requests need no review any more: the author merges their own PR once the GitHub checks
   are green, and goes through the sensitive-area checklist themselves (decided by both
   developers on 2026-12-23).
+
+### Fixed
+- The uninvoiced-receipts lookup offered receipt lines that were entered but never received.
+  Epicor can't bill those, so an import would stop after writing the header. It now offers only
+  received lines (`docs/epicor/step0-po.md`, finding 1).

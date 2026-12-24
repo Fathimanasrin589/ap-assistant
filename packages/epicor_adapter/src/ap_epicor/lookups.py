@@ -13,7 +13,8 @@ The queries are the ones recorded in step 0 (task #4,
   Suppliers on hold are returned (``on_hold``), so the validator can say why one can't be used.
 - Groups: never ``GetByID`` a group, it locks it. Read the list and keep, in code, the groups
   with no ``ActiveUserID`` and no ``PostInProcess``.
-- Receipts: ``RcvDtls`` with ``Invoiced eq false``; no ``$orderby`` (HTTP 500), sorted in code.
+- Receipts: ``RcvDtls`` with ``Received eq true and Invoiced eq false`` (only received lines can
+  be billed, step0-po.md finding 1); no ``$orderby`` (HTTP 500), sorted in code.
 - GL accounts: ``GLAcctDisps`` with ``CatType eq 'I'`` returns revenue accounts too (step 0
   finding 6): only ``NormalBalance == 'D'`` is kept, in code.
 - Dimensions: segment 2 = Department, 3 = Product, COA ``Main``; the list is paged.
@@ -65,7 +66,7 @@ VENDOR_SELECT = (
 )
 RECEIPT_SELECT = (
     "VendorNum,PackSlip,PackLine,PONum,POLine,PORelNum,PartNum,PartDescription,"
-    "VendorQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Invoiced"
+    "VendorQty,DocVendorUnitCost,CurrencyCode,ReceiptDate,Received,Invoiced"
 )
 
 
@@ -307,12 +308,15 @@ async def list_uninvoiced_receipts(
     vendor_internal_id: str,
     po_number: str | None = None,
 ) -> Sequence[ErpReceiptLine]:
-    """``GET Erp.BO.ReceiptSvc/RcvDtls`` (Invoiced eq false), sorted in code.
+    """``GET Erp.BO.ReceiptSvc/RcvDtls`` (Received eq true and Invoiced eq false), sorted in code.
 
-    Must offer the same receipts as GetAPUninvoicedReceipts at import: compared in step 0 (#14).
+    Offers only what Epicor can bill. A receipt line that was entered but never received is
+    not billable: GetAPUninvoicedReceipts leaves it out and GetAPUninvoicedReceiptLines refuses
+    it ("Invalid Uninvoiced Receipt.") after the header is already saved
+    (docs/epicor/step0-po.md, finding 1). So it is filtered out in Epicor and skipped here too.
     """
     vendor_num = _number(vendor_internal_id, "vendor_internal_id")
-    flt = f"VendorNum eq {vendor_num} and Invoiced eq false"
+    flt = f"VendorNum eq {vendor_num} and Received eq true and Invoiced eq false"
     if po_number is not None:
         flt += f" and PONum eq {_number(po_number, 'po_number')}"
     # No $orderby: Epicor answers HTTP 500 for it on RcvDtls (AP guide 8.2).
@@ -324,6 +328,8 @@ async def list_uninvoiced_receipts(
     )
     receipts = []
     for row in _rows(data):
+        if row.get("Received") is not True:
+            continue  # never offer a receipt Epicor can't bill, even if the filter let it in
         quantity, unit_cost = _decimal(row.get("VendorQty")), _decimal(row.get("DocVendorUnitCost"))
         pack_slip = _text(row, "PackSlip")
         if row.get("PONum") is None or pack_slip is None or quantity is None or unit_cost is None:

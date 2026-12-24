@@ -82,7 +82,10 @@ class ErpAdapter(Protocol):
 
     async def list_uninvoiced_receipts(
         self, company: str, vendor_internal_id: str, po_number: str | None = None
-    ) -> Sequence[ErpReceiptLine]: ...
+    ) -> Sequence[ErpReceiptLine]:
+        """Receipt lines the ERP can bill now: received and not yet invoiced. A line that was
+        entered but never received is left out, because the ERP refuses to bill it."""
+        ...
 
     async def list_expense_gl_accounts(self, company: str) -> Sequence[ErpGlAccount]: ...
 
