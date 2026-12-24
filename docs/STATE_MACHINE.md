@@ -62,3 +62,41 @@ leaves them.
 - **The invoice follows the job.** `approval_and_import.import_status` and `import_attempts`
   on the invoice are set by the same transition: `SUBMITTED`, `RETRIED`, `IMPORTED`,
   `INCOMPLETE` or `FAILED`.
+
+## How the import runs
+
+`use_cases/importing.py` runs the steps between the states. It uses only the `ErpAdapter`
+port, so it works with any ERP adapter and is tested against the fakes.
+
+`run_safe_import` (one `APPROVED` job):
+
+| # | Step | Audit | If it goes wrong |
+|---|---|---|---|
+| 1 | Take the in-flight lock for company + supplier + invoice number | — | Another job holds it: `ImportInFlight`, the job stays `APPROVED`, nothing is sent |
+| 2 | `IMPORT_SUBMITTED` (attempt 1), **before any ERP call** | `IMPORT_SUBMITTED` | — |
+| 3 | `invoice_type` and `check_supported` (no ERP call) | — | Credit note, reverse charge, discount, GL split, qty × price ≠ total, a missing group or apply date: `IMPORT_FAILED`, the ERP is never called |
+| 4 | Duplicate pre-check (`find_duplicate_invoice`) | `DUPLICATE_PRECHECKED` | Found, or the check fails: `IMPORT_FAILED`, nothing written |
+| 5 | Open the group (`create_or_open_batch`) | `GROUP_OPENED` | Refused (e.g. another user's group): `IMPORT_FAILED`, the group is **not** unlocked. No answer: unknown outcome |
+| 6 | Write the invoice (`import_ap_invoice`) | — | See the outcomes below |
+| 7 | Attach the PDF, only after a confirmed write and before the unlock | `ATTACHMENT_ADDED` | A **warning** (`ATTACHMENT_FAILED`); the invoice stays imported |
+| 8 | Unlock the group (`release_batch`), **always**, in `finally` | `GROUP_UNLOCKED` | A **warning** (`GROUP_UNLOCK_FAILED`); `open_batch_id` is kept so the startup recovery unlocks it |
+| 9 | Release the in-flight lock, once the job is finished | — | Kept while the outcome is unknown, so nobody imports it meanwhile |
+
+| Outcome of step 6 | Event | State |
+|---|---|---|
+| Written and balanced | `IMPORT_CONFIRMED` | `IMPORTED` |
+| `ErpRejectedError`, `ErpConfigurationError` (nothing saved) | `IMPORT_REJECTED` | `IMPORT_FAILED` |
+| `ErpPartialWriteError` (saved, not complete) | `IMPORT_INCOMPLETE` | `IMPORT_INCOMPLETE` |
+| `ErpAmbiguousError`, or anything unexpected after sending | `IMPORT_OUTCOME_UNKNOWN` | `IMPORT_RECOVERY`, then the lookup |
+
+**Recovery** looks the invoice up (`find_duplicate_invoice`, audited as `RECOVERY_CHECKED`):
+found and balanced → `IMPORTED` with nothing resent (the PDF is then attached by hand: a
+warning); found but not balanced → `IMPORT_INCOMPLETE`; not found → one retry of steps 3–8 in
+the same group, then `IMPORT_FAILED`; the lookup fails → stays in `IMPORT_RECOVERY`.
+
+**Startup recovery** (`recover_interrupted_imports`), after a crash:
+1. unlock the groups that jobs still hold (`open_batch_id`) with `unlock_stale_groups`, which
+   never unlocks a group someone else has open;
+2. jobs left in `IMPORTING` get `IMPORT_OUTCOME_UNKNOWN`, then the recovery lookup; jobs in
+   `IMPORT_RECOVERY` get the lookup. Nothing is resent before the lookup, and the duplicate
+   pre-check is skipped: it would find our own invoice.

@@ -54,6 +54,12 @@ versions: [Semantic Versioning](https://semver.org/).
   and retried at most once, and only after a lookup did not find it. A half-written invoice
   ends as IMPORT_INCOMPLETE, never retried. Every state change is saved together with its
   audit event.
+- The safe import (`run_safe_import`): audits the submission before any Epicor call, refuses
+  unsupported invoices and duplicates without writing, opens the group, writes the invoice,
+  attaches the PDF and always unlocks the group. After a timeout it looks the invoice up
+  before anything is sent again and retries at most once. A failed attachment or unlock is
+  only a warning. At startup, groups a crash left locked are unlocked and interrupted imports
+  are looked up, never resent.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split
