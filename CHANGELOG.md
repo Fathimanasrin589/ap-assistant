@@ -40,6 +40,10 @@ versions: [Semantic Versioning](https://semver.org/).
 - The non-PO line writer: adds every invoice line and replaces Epicor's default GL account with
   the approved one. A line without a quantity or unit price is entered as quantity 1 at the
   printed line total. Several lines are not tested in Epicor yet.
+- The tax writer: adds the approved tax code with the printed amount as a manual tax row, also
+  0.00 for zero-rated. An equal row that Epicor added itself is kept, so VAT is never entered
+  twice; any other tax row stops the import. A printed tax that differs from Epicor's own
+  calculation is not tested in Epicor yet.
 - A check for invoices release 1 can't import (`ap_core.model.check_supported`): a discount, a
   line split over several GL accounts, or a non-PO line whose quantity x unit price is not its
   line total. It gives every reason, so a review screen can show them before approval.

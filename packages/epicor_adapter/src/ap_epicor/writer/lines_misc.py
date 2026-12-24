@@ -30,14 +30,13 @@ from typing import TYPE_CHECKING, Any
 from ap_core.errors import (
     ApError,
     ErpAmbiguousError,
-    ErpError,
     ErpPartialWriteError,
     ErpRejectedError,
 )
 from ap_core.model import check_supported
 from ap_core.money import amounts_equal, format_amount, total
-from ap_epicor.tableset import ds_of, first, mark_updated, rows
-from ap_epicor.writer.header import change_in_memory, update_master
+from ap_epicor.tableset import amount_is, ds_of, first, mark_updated, only, rows
+from ap_epicor.writer.header import change_in_memory, partial_write, update_master
 
 if TYPE_CHECKING:
     from ap_core.model import CanonicalAPInvoice
@@ -146,18 +145,6 @@ def check_misc_lines(invoice: CanonicalAPInvoice) -> list[MiscLine]:
     return lines
 
 
-def _amount_is(row: dict[str, Any], field: str, amount: Decimal, currency: str) -> bool:
-    value = row.get(field)
-    return value is not None and amounts_equal(Decimal(str(value)), amount, currency)
-
-
-def _only(found: list[dict[str, Any]], what: str) -> dict[str, Any]:
-    """The single row, or ErpRejectedError: with more than one, choosing would be a guess."""
-    if len(found) != 1:
-        raise ErpRejectedError(f"expected one {what}, Epicor has {len(found)}")
-    return found[0]
-
-
 def _gl_rows(ds: Tableset, invoice_line: int) -> tuple[dict[str, Any], dict[str, Any]]:
     """The GL distribution of a line, in the two tables that hold it."""
     expenses = [r for r in rows(ds, "APInvExp") if r.get("InvoiceLine") == invoice_line]
@@ -166,7 +153,7 @@ def _gl_rows(ds: Tableset, invoice_line: int) -> tuple[dict[str, Any], dict[str,
         for r in rows(ds, "APInvExpTGLC")
         if r.get("InvoiceLine") == invoice_line and r.get("RelatedToFile") == "APInvExp"
     ]
-    return _only(expenses, "GL distribution"), _only(controls, "GL control row")
+    return only(expenses, "GL distribution"), only(controls, "GL control row")
 
 
 async def _write_line(
@@ -181,7 +168,7 @@ async def _write_line(
         )
 
     def new_row(current: Tableset) -> dict[str, Any]:
-        return _only([r for r in rows(current, "APInvDtl") if r.get("RowMod") == "A"], "new line")
+        return only([r for r in rows(current, "APInvDtl") if r.get("RowMod") == "A"], "new line")
 
     ds = await change(
         "GetNewAPInvDtlMiscellaneous",
@@ -196,17 +183,17 @@ async def _write_line(
 
     # Until the save, the line amount is only in the screen field (Scr*).
     row = new_row(ds)
-    if not _amount_is(row, "ScrDocExtCost", line.amount, currency):
+    if not amount_is(row, "ScrDocExtCost", line.amount, currency):
         raise ErpRejectedError("Epicor calculated another line amount")
     invoice_line = row["InvoiceLine"]
 
     ds = await update_master(client, ds, group_id, "APInvDtl", correlation_id=correlation_id)
-    row = _only([r for r in rows(ds, "APInvDtl") if r.get("InvoiceLine") == invoice_line], "line")
-    if not _amount_is(row, "DocExtCost", line.amount, currency):
+    row = only([r for r in rows(ds, "APInvDtl") if r.get("InvoiceLine") == invoice_line], "line")
+    if not amount_is(row, "DocExtCost", line.amount, currency):
         raise ErpRejectedError("Epicor saved another line amount")
 
     expense, control = _gl_rows(ds, invoice_line)
-    if not _amount_is(expense, "DocExpAmt", line.amount, currency):
+    if not amount_is(expense, "DocExpAmt", line.amount, currency):
         raise ErpRejectedError("Epicor saved another GL amount")
     segments = line.gl_account.split("|")
     display = "-".join(segments)
@@ -247,18 +234,5 @@ async def write_misc_lines(
     except (ErpAmbiguousError, ErpPartialWriteError):
         raise
     except ApError as exc:
-        cause = exc if isinstance(exc, ErpError) else None
-        group_id = (invoice.erp_resolution.batch_id or "").strip()
-        number = (invoice.invoice_header.invoice_number or "").strip()
-        raise ErpPartialWriteError(
-            f"{where} failed after the header was saved: {exc}",
-            group_id=group_id,
-            invoice_number=number,
-            user_message=f"Invoice {number} was saved in group {group_id} but is not complete: "
-            f"{where} failed. {exc.user_message.rstrip('.')}. Finish or delete it in AP Invoice "
-            "Entry; do not enter it again.",
-            erp_message=cause.erp_message if cause else None,
-            correlation_id=correlation_id,
-            http_status=cause.http_status if cause else None,
-        ) from exc
+        raise partial_write(exc, invoice, where, correlation_id=correlation_id) from exc
     return ds
