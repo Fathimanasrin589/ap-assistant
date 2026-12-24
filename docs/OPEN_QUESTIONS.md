@@ -49,6 +49,12 @@ Started as task 32; kept up to date with every task, and completed in task 26.
 | **Q-TEST-04** | Do **two tax codes on one invoice** work, e.g. some lines at 5% (code 20) and some exempt (code 25)? | Each code needs its own `APInvTax` row with its own taxable amount; a wrong split posts the wrong VAT | The tax writer adds one manual row per approved tax code. Not recorded in Epicor | One step 0 recording: a 2-line non-PO invoice, one line 5% and one exempt (can be the same recording as Q-TEST-02). Check both rows, their taxable amounts and variance 0.00 | Person B | Invoices with mixed VAT |
 | **Q-TEST-05** | What happens for a **supplier with a tax region**? `SUP00001` has none, so Epicor added no tax rows itself in step 0 (step0-non-po.md, finding 2) | With a region, Epicor may add its own tax rows when the lines are saved. If the app then adds the printed tax too, VAT is entered twice | The tax writer reads Epicor's rows first: an equal row is kept, any other row stops the import as IMPORT_INCOMPLETE. Not recorded in Epicor | Ask the admin for a test supplier with a tax region (or to set one on a copy of `SUP00001`), then record one non-PO and one PO invoice with 5% VAT | Person B + Epicor admin | Suppliers with a tax region |
 
+## Workflow (Q-WF)
+
+| ID | Question | Why it matters | Until answered | Proposal | Owner | Blocks |
+|---|---|---|---|---|---|---|
+| **Q-WF-01** | When an import ends **IMPORT_FAILED and nothing was written** (Epicor could not be reached for the duplicate check, a setup problem since fixed, a group locked by someone else), may the user simply **import the same job again**? | IMPORT_FAILED is final, so today the user must start a new job for the same invoice | The job stays IMPORT_FAILED; the user starts again (`docs/STATE_MACHINE.md`) | Allow a "try again" that sends the job back to APPROVED with a new audit event, **only** when the audit trail shows nothing was written (no `GROUP_OPENED`, or a refusal before the write). Never for IMPORT_INCOMPLETE or after a retry | Project lead | Review screen, dev API (task 21) |
+
 ## Security (Q-SEC)
 
 | ID | Question | Why it matters | Until answered | Proposal | Owner | Blocks |

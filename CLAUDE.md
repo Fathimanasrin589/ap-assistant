@@ -30,7 +30,7 @@ where the two differ. Plumbing is copied from
 | `packages/core` → `ap_core` | Model, money, enums, ports, errors. **Depends on nothing.** |
 | `packages/epicor_adapter` → `ap_epicor` | Epicor client, lookups, writers (group, header, lines, GL, tax, verify, attach) |
 | `packages/orchestrator` → `ap_orchestrator` | Import workflow, `run_safe_import`, registry, FastAPI app |
-| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook), `OPEN_QUESTIONS.md` (decisions still open), `epicor/` (step 0 findings), `specs/` (source documents, read-only) |
+| `docs/` | `RULES.md` (rule IDs), `GIT_WORKFLOW.md` (git and repo rulebook), `OPEN_QUESTIONS.md` (decisions still open), `STATE_MACHINE.md` (job states), `epicor/` (step 0 findings), `specs/` (source documents, read-only) |
 | `tools/` | `git_start_task.py`, `git_finish_task.py` (git routine helpers) |
 
 ## Non-negotiable rules
@@ -44,6 +44,9 @@ where the two differ. Plumbing is copied from
 - **Safe import.** Audit IMPORT_SUBMITTED before any Epicor call. Check
   `find_duplicate_invoice` before writing. Never retry blindly: on an unknown outcome, look the
   invoice up first, then retry at most once. HTTP clients have no automatic retries.
+- **Job state changes only through `workflow.apply_event`**, saved with its audit event by
+  `persist.advance` (one audit event per step, in the same save). When `workflow.py` changes,
+  update `docs/STATE_MACHINE.md` in the same PR.
 - **Always unlock the group** (`UnlockGroup` in `finally`). Never call `GetByID` on a group
   just to read it: that locks it.
 - **Variance 0.00.** An invoice counts as imported only when the header and every line
