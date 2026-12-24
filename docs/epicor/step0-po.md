@@ -59,7 +59,9 @@ call to call. It is not the invoice's tableset. The tax calls use the tableset f
    rows for one receipt line (`13-1/1`, `9/1`). Both were marked. Epicor then answered one
    with `RowMod` `D` and one with `U`, put one row in `APSelectedRcptLines`, and billed **one**
    invoice line. Task #16 must match rows by `PackSlip` + `PackLine` and must not count rows
-   as lines.
+   as lines. **Why:** `GetAPUninvoicedReceipts` already returns the first pack slip's lines in
+   `APUninvoicedRcptLines`, and `GetAPUninvoicedReceiptLines` adds them again. Task #16 marks
+   every copy and checks `APSelectedRcptLines` before saving.
 4. **`InvokeInvoiceSelectedLines` saves the lines.** No `UpdateMaster` is needed. Its answer
    holds only the totals (`APReceiptTotals.DocSelectedTotal`) and empty billing tables, so
    `GetByID` is needed to see the lines. It is a write: an unknown outcome is ambiguous.

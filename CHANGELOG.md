@@ -60,6 +60,12 @@ versions: [Semantic Versioning](https://semver.org/).
   before anything is sent again and retries at most once. A failed attachment or unlock is
   only a warning. At startup, groups a crash left locked are unlocked and interrupted imports
   are looked up, never resent.
+- The PO receipt line writer: bills the approved receipt lines onto a PO invoice the way step 0
+  proved (Epicor fills the line and the GL). Before the header is written it refuses a second
+  PO or a partial quantity, and checks that every receipt is still billable and adds up to the
+  invoice net amount. Before saving the lines it checks Epicor's selection and total; after
+  saving, it checks that exactly those lines were billed, once each. Several lines and pack
+  slips are not tested in Epicor yet.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split
