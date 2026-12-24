@@ -49,8 +49,3 @@ def test_lookup_is_a_hand_off_to_lookups(monkeypatch: pytest.MonkeyPatch) -> Non
             {"tax_id": "100000000000003", "name_query": None, "code": None, "limit": 25},
         )
     ]
-
-
-def test_import_ap_invoice_is_task_19() -> None:
-    with pytest.raises(NotImplementedError, match=r"^#19 \(Person B\)"):
-        asyncio.run(_adapter().import_ap_invoice(None, correlation_id="t"))  # type: ignore[arg-type]
