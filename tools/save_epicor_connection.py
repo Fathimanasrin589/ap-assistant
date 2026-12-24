@@ -1,4 +1,6 @@
-"""Save the Epicor connection for local use (until the dev API's PUT /erp/connection, task #21).
+"""Save the Epicor connection for local use, without testing it (scripts such as step 0).
+
+The tested way is the dev API's ``PUT /erp/connection`` (task #21, README).
 
 Run it yourself, in your own terminal:  uv run python tools/save_epicor_connection.py
 

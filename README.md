@@ -34,6 +34,31 @@ python -m uv run lint-imports                       # module boundaries
 
 Run that whole check list before every commit.
 
+## Try it in Swagger (the dev API)
+
+```bash
+copy .env.example .env                              # once; keeps AP_DEV_ENDPOINTS=true
+python -m uv run python tools/run_local.py          # http://127.0.0.1:8000/docs, Ctrl+C stops it
+```
+
+1. **`PUT /erp/connection`**: enter the Base URL, company, site, user, password and API key.
+   Epicor is tested before the connection is kept; a failed test puts the previous one back.
+   The password and API key go to Windows Credential Manager (`ap-assistant/epicor`) and are
+   never shown again. Never type them anywhere else.
+2. **`GET /erp/lookups/...`**: suppliers, open groups, receipts, GL accounts, tax codes,
+   currencies, document types, read live. `company` defaults to the connection's company.
+3. **`POST /dev/import`**: pick a sample from `samples/invoices/` (and optionally a PDF). It
+   runs the real safe import and answers with the state (`IMPORTED`, `IMPORT_FAILED`, ...), the
+   reason and the audit trail. **It writes into Epicor:** use LB, a test group `AGTEST*` and an
+   `AGTEST-` invoice number. Change `invoice_number` before sending a sample again (the
+   duplicate check stops a repeat). A pack slip can be billed only once: check
+   `GET /erp/lookups/receipts` before a PO sample.
+4. **`GET /dev/jobs/{job_id}`**: the job with its full audit trail.
+
+Jobs are kept in memory: they are gone when the app stops. The Epicor adapter is registered in
+`wiring.py` by task 22; until then the connection, lookup and import routes answer "No EPICOR
+adapter is set up in this app".
+
 ## Git
 Work on a `<type>/<task>-<slug>` branch from `develop` (for example `feat/2-core-contracts`,
 where 2 is the task number from the work split).

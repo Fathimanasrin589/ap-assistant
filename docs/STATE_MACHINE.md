@@ -11,6 +11,18 @@ the duplicate pre-check, unlocking) are saved with `persist.record`.
 So far only the **import** part exists (task 15). The states before `APPROVED` (extraction,
 validation, review) come with the validator and review milestones.
 
+**Until then, one way in: `POST /dev/import`** (task 21, only with `AP_DEV_ENDPOINTS=true`,
+refused when `AP_ENV=prod`). It creates the job directly in `APPROVED` with a new job id and
+two audit events, then runs the safe import below:
+
+| Audit event | From → to | Payload |
+|---|---|---|
+| `JOB_CREATED` | — → `APPROVED` | `source` = `dev_import`, `validation` = `skipped`, the file names |
+| `INVOICE_APPROVED` | `APPROVED` → `APPROVED` | `source` = `dev_import`; the actor is the caller (`X-User-Id`) |
+
+This is not a transition: no event of the table leads to `APPROVED` yet. The review
+milestone replaces it with the real path (`AWAITING_APPROVAL` → `APPROVED`).
+
 ## Import states
 
 ```text
