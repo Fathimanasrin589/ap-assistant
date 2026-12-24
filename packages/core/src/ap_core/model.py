@@ -212,7 +212,7 @@ def invoice_type(invoice: CanonicalAPInvoice) -> InvoiceType:
       code on the VAT return;
     - ``NON_PO`` otherwise.
 
-    Raises UnsupportedInvoice for a credit note (open question: not imported until decided,
+    Raises UnsupportedInvoice for a credit note (Q-FIN-06: not imported until decided,
     because importing it as an invoice would book it the wrong way round) and for a
     reverse-charge tax code (out of scope for release 1). Raises PolicyViolation when the
     billing mode is not resolved yet (never guessed).

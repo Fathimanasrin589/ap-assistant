@@ -54,8 +54,9 @@ The raw answers stay outside the repo: the LB training company contains real dat
    `{"parameters": {"intVendorNum": 1, "logAPInvFound": false}}` (the RPC alternative).
    Earlier test invoices already exist for SUP00001 (groups `AGTEST01`, `AP202614`), so the
    duplicate check matters even on the training company.
-5. **Receipts.** SUP00001 has uninvoiced receipts (PO 11, pack slips `11-1`…), so PO
-   testing (#14, #16) can use them. `ReceiptDate` comes back empty.
+5. **Receipts.** SUP00001 has uninvoiced receipts (PO 11, pack slips `11-1`…).
+   `ReceiptDate` comes back empty because they were **never received**, so Epicor can't bill
+   them; the lookup now asks for received lines only (`docs/epicor/step0-po.md`, finding 1).
 6. **⚠️ "Expense" GL accounts.** The guide's filter `CatType eq 'I'` also returns **revenue**
    accounts (13 of 50 had `NormalBalance = 'C'`). The adapter must keep only
    `NormalBalance = 'D'` (filtering in OData answered 400 according to the guide).

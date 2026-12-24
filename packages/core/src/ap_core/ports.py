@@ -119,7 +119,8 @@ class ErpAdapter(Protocol):
         calls ``release_batch`` in ``finally``.
 
         Known gap: a group a person only has open on screen shows no ``ActiveUserID`` in
-        Epicor, so it can't be detected here; to be tested with a second Epicor user.
+        Epicor, so it can't be detected here; to be tested with a second Epicor user
+        (Q-EPI-01, Q-EPI-02).
         """
         ...
 

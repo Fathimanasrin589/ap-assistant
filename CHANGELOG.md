@@ -47,6 +47,9 @@ versions: [Semantic Versioning](https://semver.org/).
 - A check for invoices release 1 can't import (`ap_core.model.check_supported`): a discount, a
   line split over several GL accounts, or a non-PO line whose quantity x unit price is not its
   line total. It gives every reason, so a review screen can show them before approval.
+- `docs/OPEN_QUESTIONS.md`: the decisions still open for Finance, the Epicor admin and the
+  project lead, what the code does until each is answered, and what is not yet proven in
+  Epicor.
 
 ### Changed
 - Git rules fitted to a two-developer team: branches use task numbers from the work split
