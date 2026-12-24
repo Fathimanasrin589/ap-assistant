@@ -81,10 +81,30 @@ def test_duplicate_invoice_gets_a_clear_message(name: str) -> None:
     assert call["response"]["ErrorMessage"] in error.erp_message
 
 
-def test_duplicate_invoice_error_texts() -> None:
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("locked_GetNewAPInvHedInvoice", "Another user has this AP group locked in Epicor."),
+        ("locked_UnlockGroup", "so it was not unlocked."),
+    ],
+)
+def test_a_group_locked_by_another_user_gets_a_clear_message(name: str, text: str) -> None:
+    call = load(FIXTURES / "non_po_errors" / f"{name}.json")
+    error = classify_http_failure(
+        status_code=call["status"], body_text=json.dumps(call["response"]), write=True, sent=True
+    )
+    assert isinstance(error, ErpRejectedError)
+    assert text in error.user_message
+    assert error.erp_message is not None
+    assert call["response"]["ErrorMessage"] in error.erp_message
+
+
+def test_recorded_error_texts() -> None:
     folder = FIXTURES / "non_po_errors"
     messages = {p.stem: load(p)["response"]["ErrorMessage"] for p in folder.glob("*.json")}
     assert messages == {
         "duplicate_ValidateInvoiceID": "This invoice already exists for the selected supplier.",
         "duplicate_UpdateMaster": "The Invoice Number must be unique.",
+        "locked_GetNewAPInvHedInvoice": "Group AGTEST02 is in use by another user.",
+        "locked_UnlockGroup": "The Group is locked by a different user.",
     }

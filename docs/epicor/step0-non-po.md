@@ -75,6 +75,7 @@ rate `5`, code 24 uses rate `0`.
 8. **Opening a group in AP Invoice Entry did not lock it.** With `AGTEST02` and one of its invoices on
    screen, "In Use By" and `ActiveUserID` stayed empty. The screen has a separate **Lock Group**
    button. So an empty `ActiveUserID` does not prove that nobody is working in the group.
+   A second user's **Lock Group** does fill it, see "Locked group" below.
 9. **Duplicates are refused twice.** See the error texts. For an existing invoice `ValidateInvoiceID`
    answers HTTP 400, not `logAPInvFound: true`, so `EpicorClient` raises `ErpRejectedError`.
 
@@ -84,13 +85,29 @@ rate `5`, code 24 uses rate `0`.
 |---|---|---|---|
 | Duplicate, checked | `ValidateInvoiceID` | 400 | This invoice already exists for the selected supplier. |
 | Duplicate, saved | `UpdateMaster` | 400 | The Invoice Number must be unique. |
+| Group locked by another user, new invoice | `GetNewAPInvHedInvoice` | 400 | Group AGTEST02 is in use by another user. |
+| Group locked by another user, unlock | `UnlockGroup` | 400 | The Group is locked by a different user. |
 
 Fixtures: `non_po_errors/`.
 
+## Locked group
+
+Tested on **2026-12-24** (task #33). A second Epicor user clicked **Lock Group** on `AGTEST02`; the
+API used its own login. No invoice was created or changed.
+
+1. `ActiveUserID` held the second user's name. `IsDocumentLocked` stayed false and `LockStatus`
+   said "Not Posted", so those two fields did not show this lock.
+2. `create_or_open_batch` refused the group and named the holder. `release_batch` left the lock
+   alone.
+3. Epicor protects the lock itself: it refused a new invoice at the first call, and `UnlockGroup`
+   from the API's login. The second user still held the group afterwards.
+4. The names must differ. A person who signs in with the API's own login looks like the API, so
+   the app needs its own Epicor user (Q-EPI-01).
+
 ## Not proven yet
 
-- Group locked by another user: needs someone with a login other than the API's to click **Lock
-  Group** on `AGTEST02`.
+- Whether Epicor accepts a new invoice while another user only has the group open on screen,
+  without **Lock Group** (Q-EPI-02).
 - Inactive or PayHold supplier: needs a test supplier in that state.
 - A printed tax that differs from Epicor's calculation (for example 5.01). Here `ChangeTaxAmt` sent
   the amount Epicor had already calculated, so it does not show that an override is kept.

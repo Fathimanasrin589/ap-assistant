@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "Erp.BO.APInvGrpSvc/UnlockGroup",
+    "query": null,
+    "body": {
+      "InGroupID": "AGTEST02"
+    }
+  },
+  "status": 400,
+  "response": {
+    "HttpStatus": 400,
+    "ReasonPhrase": "REST API Exception",
+    "ErrorMessage": "The Group is locked by a different user.",
+    "ErrorType": "Ice.BLException",
+    "ErrorDetails": [
+      {
+        "Message": "The Group is locked by a different user.",
+        "Type": "Error",
+        "Table": "APInvGrp",
+        "Program": "Erp.Services.BO.APInvGrp.dll",
+        "Method": "UnlockGroup",
+        "LineNumber": 712,
+        "ColumnNumber": 29
+      }
+    ],
+    "CorrelationId": "f00b12dd-c1b7-4ca3-a06e-6c23ae35217a"
+  },
+  "recorded": "2026-12-24, company LB (training); always-empty fields dropped, sensitive values replaced"
+}
