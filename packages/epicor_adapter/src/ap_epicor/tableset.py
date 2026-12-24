@@ -16,9 +16,11 @@ saved something, and the invoice must be looked up before any retry.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 
-from ap_core.errors import ErpAmbiguousError
+from ap_core.errors import ErpAmbiguousError, ErpRejectedError
+from ap_core.money import amounts_equal
 from ap_epicor.errors import UNKNOWN_OUTCOME_MESSAGE
 
 #: One tableset: table name -> rows.
@@ -56,6 +58,19 @@ def first(ds: Tableset, table: str) -> dict[str, Any]:
             user_message=UNKNOWN_OUTCOME_MESSAGE,
         )
     return found[0]
+
+
+def only(found: list[dict[str, Any]], what: str) -> dict[str, Any]:
+    """The single row, or ErpRejectedError: with more than one, choosing would be a guess."""
+    if len(found) != 1:
+        raise ErpRejectedError(f"expected one {what}, Epicor has {len(found)}")
+    return found[0]
+
+
+def amount_is(row: dict[str, Any], field: str, amount: Decimal, currency: str) -> bool:
+    """True when the field holds this amount at the currency's precision; missing is False."""
+    value = row.get(field)
+    return value is not None and amounts_equal(Decimal(str(value)), amount, currency)
 
 
 def mark_updated(row: dict[str, Any], **fields: Any) -> dict[str, Any]:

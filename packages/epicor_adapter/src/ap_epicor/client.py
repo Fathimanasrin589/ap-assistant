@@ -27,6 +27,7 @@ from typing import Any
 
 import httpx
 
+from ap_core.enums import TaxMode
 from ap_epicor.config import EpicorSettings
 from ap_epicor.connection import ErpConnection
 from ap_epicor.errors import classify_http_failure, classify_unconfirmed_success
@@ -59,6 +60,11 @@ class EpicorClient:
     def username(self) -> str:
         """The API user: Epicor puts it in ``ActiveUserID`` on the groups we lock."""
         return self._connection.username
+
+    @property
+    def tax_mode(self) -> TaxMode:
+        """How tax reaches Epicor (``EPICOR_TAX_MODE``); only MANUAL is built."""
+        return self._settings.tax_mode
 
     async def get(
         self,

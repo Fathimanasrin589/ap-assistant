@@ -27,7 +27,13 @@ from datetime import date
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from ap_core.errors import ErpAmbiguousError, ErpPartialWriteError, ErpRejectedError
+from ap_core.errors import (
+    ApError,
+    ErpAmbiguousError,
+    ErpError,
+    ErpPartialWriteError,
+    ErpRejectedError,
+)
 from ap_core.money import amounts_equal
 from ap_epicor.errors import UNKNOWN_OUTCOME_MESSAGE
 from ap_epicor.tableset import ds_of, first
@@ -134,6 +140,26 @@ def _differences(row: dict[str, Any], want: _Header, *, total_field: str) -> lis
 
 def _epicor_date(value: date) -> str:
     return f"{value.isoformat()}T00:00:00"
+
+
+def partial_write(
+    exc: ApError, invoice: CanonicalAPInvoice, step: str, *, correlation_id: str
+) -> ErpPartialWriteError:
+    """A definite failure after the header was saved, as the partial write it is."""
+    cause = exc if isinstance(exc, ErpError) else None
+    group_id = (invoice.erp_resolution.batch_id or "").strip()
+    number = (invoice.invoice_header.invoice_number or "").strip()
+    return ErpPartialWriteError(
+        f"{step} failed after the header was saved: {exc}",
+        group_id=group_id,
+        invoice_number=number,
+        user_message=f"Invoice {number} was saved in group {group_id} but is not complete: "
+        f"{step} failed. {exc.user_message.rstrip('.')}. Finish or delete it in AP Invoice "
+        "Entry; do not enter it again.",
+        erp_message=cause.erp_message if cause else None,
+        correlation_id=correlation_id,
+        http_status=cause.http_status if cause else None,
+    )
 
 
 async def change_in_memory(
