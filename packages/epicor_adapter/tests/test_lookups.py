@@ -165,20 +165,50 @@ async def test_open_pos_for_a_supplier() -> None:
     assert orders[0].order_date == date(2026, 2, 24)
 
 
-async def test_uninvoiced_receipts_with_exact_decimals_and_no_orderby() -> None:
-    replay = Replay(recorded("07_receipts_uninvoiced"))
-    receipts = await lookups.list_uninvoiced_receipts(client_for(replay), "LB", "1", "11")
+def recorded_po_receipts() -> dict[str, Any]:
+    """RcvDtls for PO 13 as recorded in step 0 for PO invoices (#14): received, not invoiced."""
+    path = FIXTURES.parent / "po" / "02_RcvDtls_before.json"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data["response"]  # type: ignore[no-any-return]
+
+
+async def test_received_receipts_with_exact_decimals_and_no_orderby() -> None:
+    replay = Replay(recorded_po_receipts())
+    receipts = await lookups.list_uninvoiced_receipts(client_for(replay), "LB", "1", "13")
 
     assert replay.path() == "Erp.BO.ReceiptSvc/RcvDtls"
-    assert replay.param("$filter") == "VendorNum eq 1 and Invoiced eq false and PONum eq 11"
+    assert replay.param("$filter") == (
+        "VendorNum eq 1 and Received eq true and Invoiced eq false and PONum eq 13"
+    )
+    assert "Received" in (replay.param("$select") or "").split(",")
     assert replay.param("$orderby") is None  # HTTP 500 on RcvDtls (AP guide 8.2)
-    assert [r.pack_slip for r in receipts] == ["11-1", "11-2", "11-3"]
-    first = receipts[0]
-    assert (first.po_number, first.po_line, first.pack_line) == ("11", 1, 1)
-    assert first.quantity == Decimal("10")
-    assert first.unit_cost == Decimal("500")
-    assert isinstance(first.unit_cost, Decimal)
-    assert first.receipt_date is None  # Epicor sends null (step 0 finding 5)
+    [receipt] = receipts
+    assert (receipt.po_number, receipt.po_line, receipt.pack_slip, receipt.pack_line) == (
+        "13",
+        1,
+        "13-1",
+        1,
+    )
+    assert receipt.quantity == Decimal("25")
+    assert receipt.unit_cost == Decimal("400")
+    assert isinstance(receipt.unit_cost, Decimal)
+    assert receipt.receipt_date == date(2026, 11, 27)
+
+
+async def test_receipts_never_received_are_never_offered() -> None:
+    # PO 11's lines were entered but never received (no ReceiptDate, no Received flag): Epicor
+    # can't bill them (step0-po.md finding 1). Even if Epicor returned them, they are skipped.
+    replay = Replay(recorded("07_receipts_uninvoiced"))
+    receipts = await lookups.list_uninvoiced_receipts(client_for(replay), "LB", "1", "11")
+    assert receipts == []
+
+
+async def test_a_receipt_marked_not_received_is_skipped() -> None:
+    answer = recorded_po_receipts()
+    unreceived = {**answer["value"][0], "PackSlip": "13-2", "Received": False}
+    replay = Replay({**answer, "value": [*answer["value"], unreceived]})
+    receipts = await lookups.list_uninvoiced_receipts(client_for(replay), "LB", "1")
+    assert [r.pack_slip for r in receipts] == ["13-1"]
 
 
 @pytest.mark.parametrize("bad", ["SUP00001", "", "1; drop"])

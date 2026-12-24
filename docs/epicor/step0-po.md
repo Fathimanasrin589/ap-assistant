@@ -48,8 +48,9 @@ call to call. It is not the invoice's tableset. The tax calls use the tableset f
    receipt lines that were entered but never received: PO 11's pack slips `11-1`…`11-3` have no
    `ReceiptDate`. Epicor's billing list for PO 11 was empty, and asking for the lines of `11-2`
    was refused with **"Invalid Uninvoiced Receipt."** The receipt lookup must also filter
-   `Received eq true`, or the review screen offers receipts that the import can't bill. To do:
-   fix `list_uninvoiced_receipts` (task #8's lookup) before task #16 relies on it.
+   `Received eq true`, or the review screen offers receipts that the import can't bill.
+   **Fixed:** `list_uninvoiced_receipts` filters `Received eq true and Invoiced eq false` and
+   skips any row not marked received.
 2. **The billing list needs the saved header.** `GetAPUninvoicedReceipts` before the header's
    `UpdateMaster` is refused with **"Invalid AP Invoice."** So Epicor can't check a receipt
    before anything is written. When nothing can be billed, it answers 200 with empty tables,
